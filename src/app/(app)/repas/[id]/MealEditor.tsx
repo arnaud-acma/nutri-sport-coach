@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SLOTS, dayKey, fromParisInputValue } from "@/lib/journee";
+import MicButton, { appendDictation } from "@/components/MicButton";
 
 /** Modifier, réanalyser ou supprimer une prise (décision 15). */
 export default function MealEditor({
@@ -107,6 +108,7 @@ export default function MealEditor({
           className="rounded-lg border border-border bg-background px-4 py-3 text-base"
         />
       </label>
+      <MicButton onText={(x) => setN((prev) => appendDictation(prev, x))} />
       <div className="flex flex-col gap-2">
         <button
           onClick={() => save(true)}

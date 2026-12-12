@@ -358,12 +358,12 @@ export function groupByDay<T extends { eaten_at: string }>(rows: T[]): Map<strin
 
 /** Heure d'une prise envoyée par le téléphone (ISO). Absente : maintenant.
  *  Refusée si plus de 10 minutes dans le futur ou plus de 60 jours avant. */
-export function parseEatenAt(v: unknown, now = Date.now()): Date | null {
+export function parseEatenAt(v: unknown, now = Date.now(), maxDaysBack = 60): Date | null {
   if (v == null || v === "") return new Date(now);
   const d = new Date(String(v));
   if (Number.isNaN(d.getTime())) return null;
   if (d.getTime() > now + 10 * 60000) return null;
-  if (d.getTime() < now - 60 * 86400000) return null;
+  if (d.getTime() < now - maxDaysBack * 86400000) return null;
   return d;
 }
 

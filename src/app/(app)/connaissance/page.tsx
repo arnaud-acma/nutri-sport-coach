@@ -14,6 +14,7 @@ export default async function Connaissance() {
 
   return (
     <div className="flex flex-col gap-4">
+      <Link href="/reglages" className="text-sm text-accent">← Réglages</Link>
       <h1 className="text-xl font-bold">Fiches de connaissance</h1>
       <p className="text-sm text-muted">
         Ces fiches sont la seule source du coach sur toi. Tu peux tout

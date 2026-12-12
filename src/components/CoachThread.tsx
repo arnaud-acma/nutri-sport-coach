@@ -1,13 +1,25 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Markdown from "@/components/Markdown";
+import MicButton, { appendDictation } from "@/components/MicButton";
+import { kindLabel, normalizeSessionFields } from "@/lib/sport";
 
-interface Proposal {
+interface FicheProposal {
+  type?: "fiche";
   slug: string;
   ancien_texte: string;
   nouveau_texte: string;
   raison: string;
 }
+
+interface SeanceProposal {
+  type: "seance";
+  performed_at: string;
+  seance: Record<string, unknown>;
+  raison: string;
+}
+
+type Proposal = FicheProposal | SeanceProposal;
 
 interface Message {
   id: string;
@@ -25,25 +37,33 @@ const FICHES: Record<string, string> = {
   positions: "Mes positions",
   regime: "Régime et habitudes",
   sante: "Santé",
+  cuisine: "Cuisine et matériel",
+  entrainement: "Entraînement",
 };
 
+type Thread = "nutrition" | "sport";
+
 async function fetchThread(
-  mealId: string | null
+  mealId: string | null,
+  thread: Thread
 ): Promise<{ messages: Message[]; error?: string }> {
-  const qs = mealId ? `?meal_id=${mealId}` : "";
+  const qs = mealId ? `?meal_id=${mealId}` : `?thread=${thread}`;
   const res = await fetch(`/api/coach${qs}`);
   const data = await res.json();
   if (!res.ok) return { messages: [], error: data.error ?? `Erreur ${res.status}` };
   return { messages: data.messages };
 }
 
-/** Fil de discussion avec le coach. mealId null = discussion libre. */
+/** Fil de discussion avec le coach. mealId null = discussion libre ;
+ *  thread « sport » = coach de l'onglet Sport. */
 export default function CoachThread({
   mealId,
   placeholder,
+  thread = "nutrition",
 }: {
   mealId: string | null;
   placeholder: string;
+  thread?: Thread;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -53,15 +73,15 @@ export default function CoachThread({
   const endRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
-    const r = await fetchThread(mealId);
+    const r = await fetchThread(mealId, thread);
     if (r.error) setError(r.error);
     else setMessages(r.messages);
     setLoaded(true);
-  }, [mealId]);
+  }, [mealId, thread]);
 
   useEffect(() => {
     let alive = true;
-    fetchThread(mealId).then((r) => {
+    fetchThread(mealId, thread).then((r) => {
       if (!alive) return;
       if (r.error) setError(r.error);
       else setMessages(r.messages);
@@ -70,7 +90,7 @@ export default function CoachThread({
     return () => {
       alive = false;
     };
-  }, [mealId]);
+  }, [mealId, thread]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -99,7 +119,7 @@ export default function CoachThread({
       const res = await fetch("/api/coach", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ meal_id: mealId, message: msg }),
+        body: JSON.stringify({ meal_id: mealId, message: msg, thread }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? `Erreur ${res.status}`);
@@ -143,7 +163,14 @@ export default function CoachThread({
             className="self-start max-w-[92%] rounded-2xl rounded-bl-sm border border-border bg-card px-4 py-3 text-sm flex flex-col gap-2"
           >
             <Markdown md={m.content_md} />
-            {m.proposal && (
+            {m.proposal && m.proposal.type === "seance" && (
+              <SeanceCard
+                p={m.proposal}
+                status={m.proposal_status}
+                onDecide={(a) => decide(m.id, a)}
+              />
+            )}
+            {m.proposal && m.proposal.type !== "seance" && (
               <ProposalCard
                 p={m.proposal}
                 status={m.proposal_status}
@@ -171,6 +198,7 @@ export default function CoachThread({
           rows={3}
           className="rounded-lg border border-border bg-card px-4 py-3 text-base"
         />
+        <MicButton onText={(t) => setText((prev) => appendDictation(prev, t))} />
         <button
           type="submit"
           disabled={sending || !text.trim()}
@@ -183,16 +211,103 @@ export default function CoachThread({
   );
 }
 
+function DecideButtons({
+  status,
+  onDecide,
+  done,
+}: {
+  status: Message["proposal_status"];
+  onDecide: (a: "accepter" | "refuser") => void | Promise<void>;
+  done: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  if (status !== "proposee") {
+    return <p className="font-semibold">{status === "acceptee" ? `✅ ${done}` : "❌ Refusée"}</p>;
+  }
+  const click = (a: "accepter" | "refuser") => async () => {
+    setBusy(true);
+    await onDecide(a);
+    setBusy(false);
+  };
+  return (
+    <div className="flex gap-2">
+      <button
+        disabled={busy}
+        onClick={click("accepter")}
+        className="flex-1 rounded-lg bg-accent text-white py-2 font-semibold disabled:opacity-60"
+      >
+        Accepter
+      </button>
+      <button
+        disabled={busy}
+        onClick={click("refuser")}
+        className="flex-1 rounded-lg border border-border bg-card py-2 disabled:opacity-60"
+      >
+        Refuser
+      </button>
+    </div>
+  );
+}
+
+function SeanceCard({
+  p,
+  status,
+  onDecide,
+}: {
+  p: SeanceProposal;
+  status: Message["proposal_status"];
+  onDecide: (a: "accepter" | "refuser") => void;
+}) {
+  const f = normalizeSessionFields(p.seance);
+  const when = new Date(p.performed_at).toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return (
+    <div className="rounded-xl border border-accent bg-accent-soft p-3 flex flex-col gap-2">
+      <p className="font-semibold">🏋️ Enregistrer cette séance au journal ?</p>
+      {p.raison && <p className="text-muted">{p.raison}</p>}
+      <p>
+        <span className="font-semibold">{kindLabel(f.kind)}</span>
+        {f.title ? ` · ${f.title}` : ""} · {when}
+        {f.duration_min ? ` · ${f.duration_min} min` : ""}
+      </p>
+      {f.exercises.length > 0 && (
+        <ul className="list-disc pl-5">
+          {f.exercises.map((e, i) => (
+            <li key={i}>
+              {e.nom}
+              {e.detail ? ` : ${e.detail}` : ""}
+            </li>
+          ))}
+        </ul>
+      )}
+      {f.repere && <p>Repère ★ : {f.repere}</p>}
+      {(f.forme_avant != null || f.forme_apres != null) && (
+        <p>
+          Forme : {f.forme_avant ?? "?"} avant, {f.forme_apres ?? "?"} après
+        </p>
+      )}
+      {f.douleurs && <p className="text-danger">Douleurs : {f.douleurs}</p>}
+      {f.note && <p className="text-muted">{f.note}</p>}
+      <DecideButtons status={status} onDecide={onDecide} done="Enregistrée au journal" />
+    </div>
+  );
+}
+
 function ProposalCard({
   p,
   status,
   onDecide,
 }: {
-  p: Proposal;
+  p: FicheProposal;
   status: Message["proposal_status"];
   onDecide: (a: "accepter" | "refuser") => void;
 }) {
-  const [busy, setBusy] = useState(false);
   return (
     <div className="rounded-xl border border-accent bg-accent-soft p-3 flex flex-col gap-2">
       <p className="font-semibold">
@@ -214,36 +329,7 @@ function ProposalCard({
           <span className="font-semibold">Ajouter :</span> {p.nouveau_texte}
         </p>
       )}
-      {status === "proposee" ? (
-        <div className="flex gap-2">
-          <button
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              await onDecide("accepter");
-              setBusy(false);
-            }}
-            className="flex-1 rounded-lg bg-accent text-white py-2 font-semibold disabled:opacity-60"
-          >
-            Accepter
-          </button>
-          <button
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              await onDecide("refuser");
-              setBusy(false);
-            }}
-            className="flex-1 rounded-lg border border-border bg-card py-2 disabled:opacity-60"
-          >
-            Refuser
-          </button>
-        </div>
-      ) : (
-        <p className="font-semibold">
-          {status === "acceptee" ? "✅ Acceptée, fiche mise à jour" : "❌ Refusée"}
-        </p>
-      )}
+      <DecideButtons status={status} onDecide={onDecide} done="Acceptée, fiche mise à jour" />
     </div>
   );
 }

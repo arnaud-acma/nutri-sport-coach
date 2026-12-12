@@ -110,3 +110,48 @@ Décisions 19 à 21. Migration `0004_macros_cuisine.sql`.
   (repères ANSES 2016) dans Réglages, avec aperçu du calcul.
 - Fiche « Cuisine et matériel », contenu importé par Réglages.
 - Le coach reçoit les totaux et repères ; export enrichi.
+
+## V2.0 (12 décembre 2026) : entraînement, calendrier mictionnel, dictée, connecteur Claude
+
+Décisions 23 à 30. Migration `0005_v2_sport_urines.sql`. Branche `v2`,
+non fusionnée : la migration doit être exécutée avant.
+- Onglet Sport : semaine du programme (phase, consignes, séances clés
+  faites), journal des 30 derniers jours, programme complet, coach sport.
+- Saisie de séance : récit dicté ou écrit, structuré par le coach, puis
+  relu champ par champ ; modification et suppression.
+- Coach sport : fil séparé ; propose d'enregistrer une séance racontée ;
+  peut proposer une modification de la fiche Entraînement.
+- Calendrier mictionnel : chronomètre, couleur (échelle d'Armstrong),
+  signalements, bilan du jour ; dans la journée, le contexte du coach,
+  l'export.
+- Accueil : boutons Miction et Séance ; mictions et séances du jour.
+- Dictée (micro du navigateur) : notes de repas, séances, fils du coach.
+- Connecteur Claude (MCP) protégé par `MCP_SECRET`.
+- Import étendu (fiches, programme, séances) ; export version 3 (programme,
+  séances, mictions, messages du coach).
+- Rendu des tableaux et listes numérotées dans le Markdown (programme).
+
+Vérifié :
+- `npm run build` et `npm run lint` : succès.
+- Tests : `scripts/test-sport.mts` (10), `scripts/test-coach-sport.mts`
+  (6, faux appels à l'API), `scripts/test-mcp.mts` (client officiel du SDK
+  MCP sur un serveur HTTP local), plus les tests existants (journée, EXIF,
+  estimation, LLM).
+- Migration 0005 exécutée deux fois sur un PostgreSQL 16 local (schémas
+  `auth` et `storage` simulés), contraintes vérifiées (couleur 9 refusée).
+- Rendu à 390 px, clair et sombre, avec des données fictives : accueil,
+  saisie de séance, miction (chronomètre, couleur, alerte), tableaux.
+- Fichier d'import personnel validé par les fonctions de l'appli
+  (programme : 7 semaines ; 12 séances).
+
+Non vérifié :
+- Appels réels au modèle pour le coach sport et la structuration (pas de
+  clé ici) : format testé avec de faux appels seulement.
+- Dictée sur iPhone, en particulier dans l'appli installée sur l'écran
+  d'accueil.
+- Connecteur depuis Claude (claude.ai) : protocole testé avec le SDK MCP,
+  pas avec Claude lui-même.
+- Requêtes Supabase réelles (RLS, service) des nouvelles routes.
+- `npm audit` signale des vulnérabilités modérées dans Next.js 16.4.2
+  (npm audit : versions 16.0.0 à 16.4.4 concernées) : montée de version non
+  faite, à décider.

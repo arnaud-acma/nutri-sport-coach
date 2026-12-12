@@ -12,6 +12,7 @@ import {
   toParisInputValue,
 } from "@/lib/journee";
 import { exifToDate, readExifDate } from "@/lib/exif";
+import MicButton, { appendDictation } from "@/components/MicButton";
 
 interface Feedback {
   verdict: string;
@@ -274,6 +275,7 @@ export default function NouveauRepasForm({
         rows={3}
         className="rounded-lg border border-border bg-card px-4 py-3 text-base"
       />
+      <MicButton onText={(t) => setNote((prev) => appendDictation(prev, t))} />
 
       <label className="flex flex-col gap-1 text-sm">
         <span className="font-semibold">Heure de la prise</span>

@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import ImportKnowledge from "./ImportKnowledge";
 import { cleanEnv } from "@/lib/env";
 import TargetsForm from "./TargetsForm";
+import ClaudeConnector from "./ClaudeConnector";
 import { createClient } from "@/lib/supabase/server";
 import { loadTargets } from "@/lib/journee-db";
 import { DEFAULT_TARGET, dayKey, targetFor } from "@/lib/journee";
@@ -20,6 +22,17 @@ export default async function Reglages() {
   return (
     <div className="flex flex-col gap-5">
       <h1 className="text-xl font-bold">Réglages</h1>
+
+      <Link
+        href="/connaissance"
+        className="rounded-xl border border-border bg-card p-4 text-sm flex items-center justify-between"
+      >
+        <span>
+          <span className="font-semibold">📚 Fiches de connaissance</span>
+          <span className="block text-xs text-muted">Profil, objectifs, santé, cuisine, entraînement…</span>
+        </span>
+        <span aria-hidden>→</span>
+      </Link>
 
       <TargetsForm
         current={targetFor(today, targets)}
@@ -54,7 +67,8 @@ export default async function Reglages() {
         <h2 className="font-semibold">Exporter mes données</h2>
         <p className="text-xs text-muted">
           Tout ce que l&apos;appli sait : fiches (avec historique), repas,
-          pesées, selles, cibles. C&apos;est ta garantie d&apos;indépendance.
+          pesées, selles, mictions, cibles, programme et séances.
+          C&apos;est ta garantie d&apos;indépendance.
         </p>
         <div className="flex gap-2">
           <a
@@ -73,6 +87,8 @@ export default async function Reglages() {
       </section>
 
       <ImportKnowledge />
+
+      <ClaudeConnector />
 
       <section className="rounded-xl border border-border bg-card p-4 text-sm flex flex-col gap-2">
         <h2 className="font-semibold">Compte</h2>

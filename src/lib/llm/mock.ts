@@ -4,6 +4,8 @@ import type {
   ChatReply,
   CoachMealReply,
   LlmProvider,
+  StructureSessionInput,
+  StructureSessionReply,
 } from "./types";
 
 /** Fournisseur simulé : aucune clé requise. Sert aux tests et au premier
@@ -52,6 +54,27 @@ export class MockProvider implements LlmProvider {
         "**Réponse simulée** (mode `mock`, aucun appel réel). " +
         `Ta question a bien été enregistrée : « ${last.slice(0, 200)} »`,
       proposal: null,
+      model: "mock",
+    };
+  }
+
+  /** Simulation : une ligne du récit = un exercice ; type deviné sur la
+   *  première lettre (J, P, M, H, C) ou un mot-clé d'activité. */
+  async structureSession(input: StructureSessionInput): Promise<StructureSessionReply> {
+    const lines = input.text.split(/\r?\n|[.;]/).map((l) => l.trim()).filter(Boolean);
+    const low = input.text.toLowerCase();
+    const first = input.text.trim().charAt(0).toUpperCase();
+    const kind = ["J", "P", "M", "H", "C"].includes(first) && /^[JPMHC]\b/.test(input.text.trim())
+      ? first
+      : (["surf", "trail", "ski", "padel", "tennis"].find((k) => low.includes(k)) ?? "autre");
+    return {
+      fields: {
+        kind,
+        title: "Séance (structuration simulée)",
+        exercises: lines.slice(0, 12).map((l) => ({ nom: l.slice(0, 60), detail: "" })),
+        note: "",
+      },
+      doutes: "Structuration simulée (mode mock) : vérifie chaque ligne.",
       model: "mock",
     };
   }

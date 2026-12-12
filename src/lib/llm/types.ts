@@ -50,11 +50,29 @@ export interface LlmProvider {
   readonly name: string;
   analyzeMeal(input: AnalyzeMealInput): Promise<CoachMealReply>;
   chat(input: ChatInput): Promise<ChatReply>;
+  /** Transforme le récit d'une séance (dicté ou écrit) en champs structurés. */
+  structureSession(input: StructureSessionInput): Promise<StructureSessionReply>;
+}
+
+export interface StructureSessionInput {
+  systemPrompt: string;
+  /** Récit libre de la séance. */
+  text: string;
+}
+
+export interface StructureSessionReply {
+  /** Champs bruts proposés (à normaliser par normalizeSessionFields). */
+  fields: Record<string, unknown>;
+  /** Ce que le coach n'a pas pu déterminer, ou ses doutes. */
+  doutes: string;
+  model: string;
 }
 
 /** Proposition de modification d'une fiche, faite par le coach pendant
  *  une discussion. Rien n'est appliqué sans validation d'Arnaud. */
 export interface KnowledgeProposal {
+  /** Absent sur les propositions antérieures à la V2 : fiche. */
+  type?: "fiche";
   slug: string;
   /** Passage exact à remplacer ; vide = ajout en fin de fiche. */
   ancien_texte: string;
@@ -64,6 +82,22 @@ export interface KnowledgeProposal {
   raison: string;
 }
 
+/** Proposition d'enregistrer une séance au journal (coach sport, V2). */
+export interface SessionProposal {
+  type: "seance";
+  /** Date et heure ISO de la séance. */
+  performed_at: string;
+  /** Champs de la séance (voir normalizeSessionFields). */
+  seance: Record<string, unknown>;
+  raison: string;
+}
+
+export type CoachProposal = KnowledgeProposal | SessionProposal;
+
+export function isSessionProposal(p: unknown): p is SessionProposal {
+  return !!p && typeof p === "object" && (p as { type?: string }).type === "seance";
+}
+
 export interface ChatTurn {
   role: "user" | "assistant";
   content: string;
@@ -71,12 +105,14 @@ export interface ChatTurn {
 
 export interface ChatInput {
   systemPrompt: string;
+  /** nutrition (défaut) ou sport : le coach sport peut proposer une séance. */
+  thread?: "nutrition" | "sport";
   /** Historique du fil, du plus ancien au plus récent ; le dernier est d'Arnaud. */
   turns: ChatTurn[];
 }
 
 export interface ChatReply {
   text: string;
-  proposal: KnowledgeProposal | null;
+  proposal: CoachProposal | null;
   model: string;
 }

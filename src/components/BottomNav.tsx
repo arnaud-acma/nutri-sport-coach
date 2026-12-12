@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/", label: "Accueil", icon: "🏠" },
   { href: "/historique", label: "Historique", icon: "📅" },
+  { href: "/sport", label: "Sport", icon: "🏋️" },
   { href: "/coach", label: "Coach", icon: "💬" },
   { href: "/poids", label: "Poids", icon: "⚖️" },
-  { href: "/connaissance", label: "Fiches", icon: "📚" },
   { href: "/reglages", label: "Réglages", icon: "⚙️" },
 ] as const;
 
@@ -23,7 +23,12 @@ function TabIcon({ icon }: { icon: string }) {
 
 function isActive(href: string, pathname: string): boolean {
   if (href === "/") {
-    return pathname === "/" || pathname.startsWith("/repas/nouveau") || pathname.startsWith("/selles");
+    return (
+      pathname === "/" ||
+      pathname.startsWith("/repas/nouveau") ||
+      pathname.startsWith("/selles") ||
+      pathname.startsWith("/urines")
+    );
   }
   if (href === "/historique") {
     return (
@@ -32,6 +37,8 @@ function isActive(href: string, pathname: string): boolean {
       (pathname.startsWith("/repas") && !pathname.startsWith("/repas/nouveau"))
     );
   }
+  // Les fiches s'ouvrent depuis Réglages (V2 : l'onglet Fiches cède sa place à Sport).
+  if (href === "/reglages") return pathname.startsWith("/reglages") || pathname.startsWith("/connaissance");
   return pathname.startsWith(href);
 }
 

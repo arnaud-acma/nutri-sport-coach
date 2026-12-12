@@ -98,12 +98,47 @@ Supabase > SQL Editor > New query : colle TOUT le contenu de
 rows returned". Uniquement des ajouts ; relançable sans erreur. Puis
 Réglages > Importer : le fichier de la fiche cuisine (hors dépôt).
 
+## Étape 4 quinquies : sport, calendrier mictionnel, dictée, connecteur Claude (V2.0)
+
+Ordre à respecter : la migration AVANT la mise en ligne du code V2 (le
+code V2 écrit dans des colonnes et tables que la migration crée).
+
+1. **Migration.** Supabase > SQL Editor > New query : colle TOUT le
+   contenu de `supabase/migrations/0005_v2_sport_urines.sql` > Run.
+   Attendu : "Success. No rows returned". Uniquement des ajouts,
+   relançable sans erreur, et sans effet sur la version en ligne (V1.3) :
+   tu peux la lancer avant de fusionner.
+2. **Mise en ligne.** Sur GitHub, ouvre la branche `v2` > Compare & pull
+   request > Create pull request > Merge. Vercel déploie `main`
+   automatiquement. Retour arrière : bouton « Revert » de la pull
+   request (la migration peut rester, elle ne gêne pas la V1.3).
+3. **Données.** Dans l'appli : Réglages > Importer des données > le
+   fichier `donnees-sport.json` envoyé par Claude (hors dépôt : il
+   contient tes données). Il remplit la fiche Entraînement, installe le
+   programme ski comme programme actif et ajoute tes séances passées
+   (une séance déjà présente n'est pas dupliquée).
+4. **Connecteur Claude (facultatif).**
+   - Fabrique un secret de 32 caractères au moins (lettres et chiffres),
+     par exemple avec le générateur de mots de passe de l'iPhone, ou
+     dans un terminal : `openssl rand -hex 24`.
+   - Vercel > Settings > Environment Variables : ajoute `MCP_SECRET` avec
+     ce secret (Production) > Save > Deployments > Redeploy.
+   - Dans l'appli : Réglages > Connecteur Claude > Afficher l'adresse,
+     copie-la.
+   - Dans Claude : ajoute un connecteur personnalisé avec cette adresse
+     (sur claude.ai : Paramètres > Connecteurs > Ajouter un connecteur
+     personnalisé ; chemin exact du menu non vérifié, il peut différer).
+     Sans authentification supplémentaire : le secret est dans l'adresse.
+   - Attention : quiconque possède l'adresse complète lit et écrit tes
+     données de santé. Ne la colle nulle part ailleurs. Pour la révoquer,
+     change `MCP_SECRET` puis Redeploy.
+
 ## Étape 5 : importer ta connaissance
 
 1. Récupère le fichier `connaissance-initiale.json` envoyé par Claude
    dans la conversation (il n'est volontairement PAS dans le dépôt :
    il contient tes données).
-2. Dans l'appli : Réglages > Importer la connaissance initiale >
+2. Dans l'appli : Réglages > Importer des données >
    choisis le fichier. Les 5 fiches se remplissent.
 3. Va dans Fiches, relis chaque fiche et corrige ce qui est faux :
    c'est TA base, le coach ne sait que ce qu'elle contient.

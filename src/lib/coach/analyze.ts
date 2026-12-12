@@ -27,7 +27,7 @@ export async function analyzeIntake(args: AnalyzeArgs): Promise<{
   let feedback: CoachMealReply;
   try {
     const [pages, day] = await Promise.all([
-      loadKnowledge(),
+      loadKnowledge(args.supabase),
       loadDay(args.supabase, dayKey(args.eatenAt)),
     ]);
     feedback = await getProvider().analyzeMeal({

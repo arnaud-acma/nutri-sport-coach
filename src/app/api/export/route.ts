@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getApiUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { sessionLine, cleanExercises, type TrainingSession } from "@/lib/sport";
+import { urineLine } from "@/lib/urines";
 
 /** Export complet : fiches + historique + repas + pesées.
  *  ?format=json (machine) ou ?format=markdown (humain).
@@ -21,6 +23,10 @@ export async function GET(request: Request) {
     { data: weights },
     { data: stools },
     { data: targets },
+    { data: plans },
+    { data: sessions },
+    { data: urines },
+    { data: messages },
   ] = await Promise.all([
       supabase.from("knowledge_pages").select("*").order("sort_order"),
       supabase
@@ -32,6 +38,11 @@ export async function GET(request: Request) {
       // Tables de la migration 0003 : vides si elle n'a pas été exécutée.
       supabase.from("stools").select("*").order("occurred_at"),
       supabase.from("nutrition_targets").select("*").order("valid_from"),
+      // Tables de la migration 0005 : vides si elle n'a pas été exécutée.
+      supabase.from("training_plans").select("*").order("start_date"),
+      supabase.from("training_sessions").select("*").order("performed_at"),
+      supabase.from("urinations").select("*").order("occurred_at"),
+      supabase.from("coach_messages").select("*").order("created_at"),
     ]);
 
   const exportedAt = new Date().toISOString();
@@ -58,6 +69,16 @@ export async function GET(request: Request) {
     md.push(`\n## Selles (${stools?.length ?? 0})`);
     for (const st of stools ?? []) {
       md.push(`- ${st.occurred_at} : Bristol ${st.bristol}${st.flottent === true ? ", flottent" : st.flottent === false ? ", coulent" : ""}${st.note ? ` (${st.note})` : ""}`);
+    }
+    md.push(`\n## Mictions (${urines?.length ?? 0})`);
+    for (const u of urines ?? []) md.push(`- ${u.occurred_at} : ${urineLine(u)}`);
+    md.push(`\n## Séances d'entraînement (${sessions?.length ?? 0})`);
+    for (const t of sessions ?? []) {
+      md.push(`- ${t.performed_at} : ${sessionLine({ ...(t as TrainingSession), exercises: cleanExercises(t.exercises) })}`);
+    }
+    md.push(`\n## Programmes d'entraînement (${plans?.length ?? 0})`);
+    for (const pl of plans ?? []) {
+      md.push(`\n### ${pl.title} (${pl.start_date} au ${pl.end_date})${pl.active ? " · actif" : ""}`, pl.content_md || "_(texte vide)_");
     }
     md.push(`\n## Repas (${meals?.length ?? 0})`);
     for (const m of meals ?? []) {
@@ -87,13 +108,17 @@ export async function GET(request: Request) {
     JSON.stringify(
       {
         exported_at: exportedAt,
-        version: 2,
+        version: 3,
         pages,
         revisions,
         meals,
         weights,
         stools: stools ?? [],
         nutrition_targets: targets ?? [],
+        training_plans: plans ?? [],
+        training_sessions: sessions ?? [],
+        urinations: urines ?? [],
+        coach_messages: messages ?? [],
       },
       null,
       2

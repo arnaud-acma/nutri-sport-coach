@@ -12,6 +12,9 @@ import {
   type DaySummary,
   type Target,
 } from "@/lib/journee";
+import { loadSessionsBetween, loadUrinesBetween } from "@/lib/sport-db";
+import type { TrainingSession } from "@/lib/sport";
+import type { Urination } from "@/lib/urines";
 
 export const MEAL_COLUMNS =
   "id,eaten_at,meal_type,note,photo_path,coach_verdict,coach_feedback_md,model_used," +
@@ -96,18 +99,22 @@ export interface DayData {
   target: Target;
   meals: DayMeal[];
   stools: Stool[];
+  urines: Urination[];
+  sessions: TrainingSession[];
   summary: DaySummary;
 }
 
 export async function loadDay(supabase: SupabaseClient, key: string): Promise<DayData> {
   const { start, end } = dayBounds(key);
-  const [targets, meals, stools] = await Promise.all([
+  const [targets, meals, stools, urines, sessions] = await Promise.all([
     loadTargets(supabase),
     loadMealsBetween(supabase, start, end),
     loadStoolsBetween(supabase, start, end),
+    loadUrinesBetween(supabase, start, end),
+    loadSessionsBetween(supabase, start, end),
   ]);
   const target = targetFor(key, targets);
-  return { key, target, meals, stools, summary: summarizeDay(meals, target) };
+  return { key, target, meals, stools, urines, sessions, summary: summarizeDay(meals, target) };
 }
 
 export function parseFeedback(raw: string | null): {
@@ -182,6 +189,13 @@ export function describeDay(day: DayData, excludeMealId?: string): string {
       `Total estimé : ${summary.kcal.min} à ${summary.kcal.max} kcal, ${summary.prot.min} à ${summary.prot.max} g de protéines, glucides ${summary.gluc.min} à ${summary.gluc.max} g, lipides ${summary.lip.min} à ${summary.lip.max} g, fibres ${summary.fib.min} à ${summary.fib.max} g, ${summary.prises} prises.`,
       `Catégories déjà couvertes : ${summary.categories.map(catLabel).join(", ") || "aucune"}.`,
       `Reste environ ${Math.max(0, t.kcal - summary.kcal.mid)} kcal et ${Math.max(0, t.proteines_g - summary.prot.mid)} g de protéines pour atteindre les cibles.`
+    );
+  }
+  if (day.sessions.length) {
+    lines.push(
+      `Séances d'entraînement de la journée : ${day.sessions
+        .map((x) => `${x.kind}${x.duration_min ? ` ${x.duration_min} min` : ""}${x.title ? ` (${x.title})` : ""}`)
+        .join(" ; ")}.`
     );
   }
   if (day.stools.length) {

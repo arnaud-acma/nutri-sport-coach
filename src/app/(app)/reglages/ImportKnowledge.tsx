@@ -26,7 +26,17 @@ export default function ImportKnowledge() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? `Erreur ${res.status}`);
       setState("fait");
-      setMessage(`${data.imported} fiche(s) importée(s).`);
+      setMessage(
+        [
+          `${data.imported} fiche(s) importée(s)`,
+          data.planImported ? "programme d'entraînement importé et activé" : "",
+          data.sessionsImported || data.sessionsSkipped
+            ? `${data.sessionsImported} séance(s) importée(s)${data.sessionsSkipped ? `, ${data.sessionsSkipped} déjà présente(s) ou invalide(s)` : ""}`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(", ") + "."
+      );
       router.refresh();
     } catch (err) {
       setState("erreur");
@@ -36,11 +46,12 @@ export default function ImportKnowledge() {
 
   return (
     <section className="rounded-xl border border-border bg-card p-4 text-sm flex flex-col gap-2">
-      <h2 className="font-semibold">Importer la connaissance initiale</h2>
+      <h2 className="font-semibold">Importer des données</h2>
       <p className="text-xs text-muted">
-        Charge le fichier connaissance-initiale.json fourni par Claude. Les
-        fiches actuelles non vides sont archivées dans l&apos;historique avant
-        remplacement.
+        Charge un fichier JSON fourni par Claude (fiches, programme
+        d&apos;entraînement, séances passées). Les fiches non vides sont
+        archivées dans l&apos;historique avant remplacement ; une séance déjà
+        présente n&apos;est pas dupliquée.
       </p>
       <label className="rounded-lg border border-border text-center py-2.5 font-semibold cursor-pointer">
         Choisir le fichier JSON

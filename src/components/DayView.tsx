@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { CATEGORIES, dayKey, frDayLabel, isCollation, macroTargets, shiftDay } from "@/lib/journee";
 import { aVerifier, parseFeedback, rangeLabel, type DayData } from "@/lib/journee-db";
-import DeleteStoolButton from "@/components/DeleteStoolButton";
+import DeleteEntryButton from "@/components/DeleteEntryButton";
+import { kindLabel } from "@/lib/sport";
+import { URINE_COLORS, urineLine, urineStats } from "@/lib/urines";
 
 const hhmm = (d: string) =>
   new Date(d).toLocaleTimeString("fr-FR", {
@@ -211,25 +213,41 @@ export default function DayView({ day }: { day: DayData }) {
         </p>
       </section>
 
-      <section className="grid grid-cols-3 gap-2">
-        <Link
-          href={`/repas/nouveau?creneau=repas${q}`}
-          className="rounded-xl bg-accent text-white text-center py-3 text-sm font-semibold"
-        >
-          + Repas
-        </Link>
-        <Link
-          href={`/repas/nouveau?creneau=collation${q}`}
-          className="rounded-xl border border-accent text-accent text-center py-3 text-sm font-semibold"
-        >
-          + Collation
-        </Link>
-        <Link
-          href={`/selles/nouveau${isToday ? "" : `?jour=${day.key}`}`}
-          className="rounded-xl border border-border text-center py-3 text-sm font-semibold"
-        >
-          + Selles
-        </Link>
+      <section className="flex flex-col gap-2">
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href={`/repas/nouveau?creneau=repas${q}`}
+            className="rounded-xl bg-accent text-white text-center py-3 text-sm font-semibold"
+          >
+            + Repas
+          </Link>
+          <Link
+            href={`/repas/nouveau?creneau=collation${q}`}
+            className="rounded-xl border border-accent text-accent text-center py-3 text-sm font-semibold"
+          >
+            + Collation
+          </Link>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <Link
+            href={`/urines/nouveau${isToday ? "" : `?jour=${day.key}`}`}
+            className="rounded-xl border border-border text-center py-3 text-sm font-semibold"
+          >
+            + Miction
+          </Link>
+          <Link
+            href={`/selles/nouveau${isToday ? "" : `?jour=${day.key}`}`}
+            className="rounded-xl border border-border text-center py-3 text-sm font-semibold"
+          >
+            + Selles
+          </Link>
+          <Link
+            href={`/sport/nouvelle${isToday ? "" : `?jour=${day.key}`}`}
+            className="rounded-xl border border-border text-center py-3 text-sm font-semibold"
+          >
+            + Séance
+          </Link>
+        </div>
       </section>
 
       <section className="flex flex-col gap-2">
@@ -277,8 +295,69 @@ export default function DayView({ day }: { day: DayData }) {
               {st.flottent === true ? " · flottent" : st.flottent === false ? " · coulent" : ""}
               {st.note ? ` · ${st.note}` : ""}
             </span>
-            <DeleteStoolButton id={st.id} />
+            <DeleteEntryButton url={`/api/stools?id=${st.id}`} />
           </div>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-semibold">Mictions</h2>
+          {day.urines.length > 0 && (
+            <span className="text-xs text-muted tabular-nums">
+              {(() => {
+                const st = urineStats(day.urines);
+                return [
+                  `${st.nombre} au total`,
+                  st.nocturnes ? `${st.nocturnes} entre 0 h et 6 h` : "",
+                  st.couleurMoyenne != null ? `couleur moyenne ${st.couleurMoyenne}` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+              })()}
+            </span>
+          )}
+        </div>
+        {!day.urines.length && <p className="text-sm text-muted">Rien de noté.</p>}
+        {day.urines.map((u) => (
+          <div
+            key={u.id}
+            className="rounded-lg border border-border bg-card px-4 py-2.5 text-sm flex items-center justify-between gap-2"
+          >
+            <span className="flex items-center gap-2">
+              <span className="tabular-nums text-muted">{hhmm(u.occurred_at)}</span>
+              {u.couleur != null && (
+                <span
+                  aria-hidden
+                  className="inline-block h-4 w-4 rounded-sm border border-border"
+                  style={{ background: URINE_COLORS[u.couleur - 1]?.hex }}
+                />
+              )}
+              <span>{urineLine(u)}</span>
+            </span>
+            <DeleteEntryButton url={`/api/urines?id=${u.id}`} />
+          </div>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-semibold">Séances</h2>
+        {!day.sessions.length && <p className="text-sm text-muted">Aucune séance.</p>}
+        {day.sessions.map((x) => (
+          <Link
+            key={x.id}
+            href={`/sport/${x.id}`}
+            className="rounded-lg border border-border bg-card px-4 py-2.5 text-sm flex justify-between gap-2"
+          >
+            <span>
+              {kindLabel(x.kind)}
+              {x.title ? ` · ${x.title}` : ""}
+            </span>
+            <span className="text-muted tabular-nums">
+              {hhmm(x.performed_at)}
+              {x.duration_min ? ` · ${x.duration_min} min` : ""}
+            </span>
+          </Link>
         ))}
       </section>
     </div>

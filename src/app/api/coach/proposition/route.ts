@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { getApiUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { applyProposal, saveKnowledgePage } from "@/lib/knowledge";
-import type { KnowledgeProposal } from "@/lib/llm/types";
+import { isSessionProposal, type KnowledgeProposal } from "@/lib/llm/types";
+import { normalizeSessionFields } from "@/lib/sport";
 
-/** Arnaud accepte ou refuse une proposition de modification de fiche.
- *  Acceptée : la fiche est modifiée et l'ancienne version archivée. */
+/** Arnaud accepte ou refuse une proposition du coach.
+ *  Fiche acceptée : la fiche est modifiée et l'ancienne version archivée.
+ *  Séance acceptée (coach sport) : la séance entre au journal. */
 export async function POST(request: Request) {
   const user = await getApiUser();
   if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
@@ -27,7 +29,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Proposition déjà traitée" }, { status: 409 });
   }
 
-  if (body.action === "accepter") {
+  if (body.action === "accepter" && isSessionProposal(msg.proposal)) {
+    const sp = msg.proposal;
+    const at = new Date(sp.performed_at);
+    if (Number.isNaN(at.getTime())) {
+      return NextResponse.json({ error: "Date de séance invalide" }, { status: 400 });
+    }
+    const { error: insErr } = await supabase.from("training_sessions").insert({
+      user_id: user.id,
+      performed_at: at.toISOString(),
+      ...normalizeSessionFields(sp.seance),
+      source: "coach",
+    });
+    if (insErr) return NextResponse.json({ error: insErr.message }, { status: 500 });
+  } else if (body.action === "accepter") {
     const p = msg.proposal as KnowledgeProposal;
     const { data: page } = await supabase
       .from("knowledge_pages")

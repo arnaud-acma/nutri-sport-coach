@@ -8,6 +8,7 @@ import {
   parseFeedback,
   rangeLabel,
 } from "@/lib/journee-db";
+import { loadSessionsBetween, loadUrinesBetween, sessionsShort, urinesShort } from "@/lib/sport-db";
 
 const fmt = (d: string) =>
   new Date(d).toLocaleString("fr-FR", {
@@ -92,6 +93,13 @@ export async function buildCoachContext(
     }
   }
 
+  const [sessions, urines] = await Promise.all([
+    loadSessionsBetween(supabase, dayBounds(first).start, dayBounds(today).end),
+    loadUrinesBetween(supabase, dayBounds(shiftDay(today, -2)).start, dayBounds(today).end),
+  ]);
+  parts.push("", "### Séances d'entraînement des 7 derniers jours (dépense)", sessionsShort(sessions));
+  parts.push("", "### Calendrier mictionnel des 3 derniers jours (couleur sur l'échelle d'Armstrong 1 à 8)", urinesShort(urines));
+
   parts.push("", "### Selles des 14 derniers jours (échelle de Bristol)");
   if (stools.length) {
     for (const st of stools) {
@@ -120,4 +128,40 @@ export async function buildCoachContext(
   }
 
   return parts.filter((l) => l !== "").join("\n").replace(/\n###/g, "\n\n###");
+}
+
+/** Contexte annexe du coach sport : pesées et énergie des 7 derniers
+ *  jours (récupération, prise de masse), sans le détail des repas. */
+export async function buildSportSideContext(supabase: SupabaseClient): Promise<string> {
+  const today = dayKey(new Date());
+  const first = shiftDay(today, -6);
+  const [targets, meals, weightsRes] = await Promise.all([
+    loadTargets(supabase),
+    loadMealsBetween(supabase, dayBounds(first).start, dayBounds(today).end),
+    supabase.from("weights").select("measured_at,weight_kg,note").order("measured_at", { ascending: false }).limit(8),
+  ]);
+  const parts = [
+    `Date et heure actuelles (Paris) : ${fmt(new Date().toISOString())}.`,
+    "",
+    "### Énergie des 7 derniers jours (estimations, milieux de fourchette)",
+  ];
+  const byDay = groupByDay(meals);
+  for (let i = 6; i >= 0; i--) {
+    const key = shiftDay(today, -i);
+    const list = byDay.get(key) ?? [];
+    const t = targetFor(key, targets);
+    const sum = summarizeDay(list, t);
+    parts.push(
+      `- ${key}${key === today ? " (en cours)" : ""} : ` +
+        (list.length ? `${sum.kcal.mid} kcal sur ${t.kcal}, ${sum.prot.mid} g de protéines sur ${t.proteines_g}, ${sum.prises} prises` : "rien d'enregistré")
+    );
+  }
+  parts.push("", "### Dernières pesées");
+  const weights = weightsRes.data ?? [];
+  if (weights.length) {
+    for (const w of [...weights].reverse()) {
+      parts.push(`- ${w.measured_at} : ${Number(w.weight_kg).toFixed(1)} kg${w.note ? ` (${w.note})` : ""}`);
+    }
+  } else parts.push("(aucune pesée enregistrée)");
+  return parts.join("\n");
 }

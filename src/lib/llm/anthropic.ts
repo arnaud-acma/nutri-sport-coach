@@ -3,9 +3,14 @@ import type {
   ChatInput,
   ChatReply,
   CoachMealReply,
+  CoachProposal,
   KnowledgeProposal,
   LlmProvider,
+  SessionProposal,
+  StructureSessionInput,
+  StructureSessionReply,
 } from "./types";
+import { KIND_KEYS } from "../sport.ts";
 
 const API_URL = "https://api.anthropic.com/v1/messages";
 const API_VERSION = "2023-06-01";
@@ -83,11 +88,12 @@ export class AnthropicProvider implements LlmProvider {
   /** Discussion libre ou fil d'un repas. Le modèle peut, en plus de sa
    *  réponse, proposer une modification de fiche via l'outil dédié. */
   async chat(input: ChatInput): Promise<ChatReply> {
+    const sport = input.thread === "sport";
     const data = await this.call({
-      max_tokens: 4096,
+      max_tokens: sport ? 6000 : 4096,
       system: input.systemPrompt,
       messages: input.turns.map((t) => ({ role: t.role, content: t.content })),
-      tools: [PROPOSAL_TOOL],
+      tools: sport ? [PROPOSAL_TOOL, SESSION_TOOL] : [PROPOSAL_TOOL],
       tool_choice: { type: "auto" },
     });
     const model = data.model ?? this.model;
@@ -96,15 +102,55 @@ export class AnthropicProvider implements LlmProvider {
       .map((b) => b.text!.trim())
       .join("\n\n")
       .trim();
-    const tool = data.content.find(
+    // Une seule proposition par réponse : la séance prime sur la fiche.
+    const sessionTool = sport
+      ? data.content.find((b) => b.type === "tool_use" && b.name === SESSION_TOOL.name)
+      : undefined;
+    const ficheTool = data.content.find(
       (b) => b.type === "tool_use" && b.name === PROPOSAL_TOOL.name
     );
-    const proposal = tool ? toProposal(tool.input) : null;
-    if (!text && proposal) text = "Je te propose de mettre à jour une fiche :";
+    const proposal: CoachProposal | null =
+      (sessionTool ? toSessionProposal(sessionTool.input) : null) ??
+      (ficheTool ? toProposal(ficheTool.input) : null);
+    if (!text && proposal) {
+      text =
+        proposal.type === "seance"
+          ? "Je te propose d'enregistrer cette séance :"
+          : "Je te propose de mettre à jour une fiche :";
+    }
     if (data.stop_reason === "max_tokens") {
       text += "\n\n_(Réponse coupée : limite de longueur atteinte.)_";
     }
     return { text: text || "(réponse vide)", proposal, model };
+  }
+
+  async structureSession(input: StructureSessionInput): Promise<StructureSessionReply> {
+    const data = await this.call({
+      max_tokens: 3000,
+      system: input.systemPrompt,
+      messages: [
+        {
+          role: "user",
+          content:
+            `Récit de la séance :\n<<<\n${input.text}\n>>>\n` +
+            "Structure-la puis appelle l'outil structurer_seance (ne réponds pas en texte libre).",
+        },
+      ],
+      tools: [STRUCTURE_TOOL],
+      tool_choice: { type: "auto" },
+    });
+    const model = data.model ?? this.model;
+    const tool = data.content.find((b) => b.type === "tool_use" && b.name === STRUCTURE_TOOL.name);
+    if (!tool || !tool.input || typeof tool.input !== "object") {
+      const txt = data.content.find((b) => b.type === "text")?.text ?? "";
+      return {
+        fields: { kind: "autre", note: input.text },
+        doutes: txt || "Le coach n'a pas structuré le récit.",
+        model,
+      };
+    }
+    const { doutes, ...fields } = tool.input as Record<string, unknown>;
+    return { fields, doutes: typeof doutes === "string" ? doutes : "", model };
   }
 
   /** Appel HTTP brut à l'API Messages. */
@@ -133,7 +179,89 @@ interface ApiResponse {
   content: Array<{ type: string; text?: string; name?: string; input?: unknown }>;
 }
 
-const SLUGS = ["profil", "objectifs", "positions", "regime", "sante", "cuisine"] as const;
+const SLUGS = ["profil", "objectifs", "positions", "regime", "sante", "cuisine", "entrainement"] as const;
+
+/** Champs d'une séance, communs à l'outil de structuration et à la
+ *  proposition d'enregistrement du coach sport. */
+const SESSION_PROPERTIES = {
+  kind: {
+    type: "string",
+    enum: KIND_KEYS,
+    description:
+      "J jambes lourdes, P puissance et ski, M montée (trail avec descente, ou vélo compté comme M), " +
+      "H haut du corps et tronc, C côtes ; sinon l'activité libre (surf, velo, trail, rando, ski, " +
+      "padel, tennis, natation, salle pour un full body en salle, autre).",
+  },
+  title: { type: "string", description: "Titre court (ex. « J version maison »)." },
+  duration_min: { type: "integer", description: "Durée en minutes, si connue." },
+  forme_avant: { type: "integer", description: "Forme sur 10 avant la séance, si donnée." },
+  forme_apres: { type: "integer", description: "Forme sur 10 après la séance, si donnée." },
+  repere: { type: "string", description: "Résultat de l'exercice repère ★, si donné." },
+  exercises: {
+    type: "array",
+    description: "Exercices dans l'ordre, avec séries, répétitions, charges, RIR, tempo s'ils sont donnés.",
+    items: {
+      type: "object",
+      properties: {
+        nom: { type: "string" },
+        detail: { type: "string", description: "Ex. « 3 × 6 par jambe, gilet 10 kg + kettlebell 6 kg, RIR 2 »." },
+      },
+      required: ["nom", "detail"],
+    },
+  },
+  douleurs: { type: "string", description: "Douleur ou gêne signalée (où, quand, ce qui a été fait). Vide sinon." },
+  note: { type: "string", description: "Le reste d'utile (sensations, contexte, sommeil)." },
+} as const;
+
+const STRUCTURE_TOOL = {
+  name: "structurer_seance",
+  description: "Enregistre la séance structurée à partir du récit d'Arnaud.",
+  input_schema: {
+    type: "object",
+    properties: {
+      ...SESSION_PROPERTIES,
+      doutes: {
+        type: "string",
+        description: "Ce que tu n'as pas pu déterminer ou que tu as supposé (vide si rien).",
+      },
+    },
+    required: ["kind", "exercises", "doutes"],
+  },
+} as const;
+
+const SESSION_TOOL = {
+  name: "proposer_enregistrement_seance",
+  description:
+    "Propose d'enregistrer au journal une séance qu'Arnaud vient de te raconter (faite, pas prévue). " +
+    "Arnaud valide d'un clic ; rien n'est enregistré sans lui. N'invente aucun chiffre : ce qu'il " +
+    "n'a pas donné reste vide. Une seule séance par proposition.",
+  input_schema: {
+    type: "object",
+    properties: {
+      performed_at: {
+        type: "string",
+        description:
+          "Date et heure de la séance, ISO 8601 avec le décalage horaire de Paris, ex. 2026-12-12T18:30:00+01:00.",
+      },
+      ...SESSION_PROPERTIES,
+      raison: { type: "string", description: "Une phrase : ce que tu enregistres." },
+    },
+    required: ["performed_at", "kind", "exercises", "raison"],
+  },
+} as const;
+
+export function toSessionProposal(input: unknown): SessionProposal | null {
+  if (!input || typeof input !== "object") return null;
+  const { performed_at, raison, ...seance } = input as Record<string, unknown>;
+  const d = new Date(String(performed_at ?? ""));
+  if (Number.isNaN(d.getTime())) return null;
+  return {
+    type: "seance",
+    performed_at: d.toISOString(),
+    seance,
+    raison: typeof raison === "string" ? raison : "",
+  };
+}
 
 const PROPOSAL_TOOL = {
   name: "proposer_modif_fiche",
@@ -169,6 +297,7 @@ function toProposal(input: unknown): KnowledgeProposal | null {
   if (typeof r.slug !== "string" || !SLUGS.includes(r.slug as never)) return null;
   if (typeof r.nouveau_texte !== "string" || !r.nouveau_texte.trim()) return null;
   return {
+    type: "fiche",
     slug: r.slug,
     ancien_texte: typeof r.ancien_texte === "string" ? r.ancien_texte : "",
     nouveau_texte: r.nouveau_texte,

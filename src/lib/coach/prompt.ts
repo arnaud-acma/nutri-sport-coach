@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
 export interface KnowledgePage {
@@ -9,8 +10,8 @@ export interface KnowledgePage {
 }
 
 /** Charge toutes les fiches de connaissance, dans l'ordre. */
-export async function loadKnowledge(): Promise<KnowledgePage[]> {
-  const supabase = await createClient();
+export async function loadKnowledge(client?: SupabaseClient): Promise<KnowledgePage[]> {
+  const supabase = client ?? (await createClient());
   const { data, error } = await supabase
     .from("knowledge_pages")
     .select("slug,title,content_md,sort_order,updated_at")
@@ -126,5 +127,68 @@ export function buildMealSystemPrompt(
     "  conséquence (légumineuses, légumes, céréales complètes, fruits,",
     "  oléagineux).",
     "Appelle l'outil verdict_repas ; ne réponds pas en texte libre.",
+  ].join("\n");
+}
+
+/** Coach sport (onglet Sport, V2) : il lit les fiches (dont la fiche
+ *  Entraînement), le programme complet, le journal des séances, les
+ *  pesées et un résumé nutritionnel. Il peut proposer d'enregistrer une
+ *  séance racontée ; Arnaud valide (décision 27). */
+export function buildSportChatSystemPrompt(
+  pages: KnowledgePage[],
+  training: string,
+  context: string
+): string {
+  return [
+    ...COACH_IDENTITY,
+    "Dans ce fil, tu es son coach de préparation physique. Il connaît les",
+    "mouvements : pas de cours sur les exercices, un programme construit sur",
+    "ses objectifs. La nutrition et la santé ne sont pas ton sujet ici, sauf",
+    "s'il en parle ou si un symptôme l'impose.",
+    "",
+    "## Fiches de connaissance",
+    knowledgeBlock(pages) || "(fiches vides : ne présume rien du profil)",
+    "",
+    "## Programme et journal",
+    training || "(aucune donnée d'entraînement)",
+    "",
+    "## Autres données récentes de l'appli",
+    context || "(aucune donnée récente)",
+    "",
+    "## Ta tâche",
+    "Réponds en Markdown simple (gras, listes), court par défaut. Quand il",
+    "demande quoi faire, donne LA séance du jour, prête à exécuter : exercices",
+    "dans l'ordre, séries, répétitions, charges ou leviers, repos, durée,",
+    "en suivant le programme, la semaine en cours et les règles de la fiche",
+    "Entraînement. Tiens compte de ce qui est déjà fait cette semaine et des",
+    "alertes (douleurs) du journal.",
+    "Quand il raconte une séance FAITE, appelle l'outil",
+    "proposer_enregistrement_seance avec ce qu'il a dit, sans inventer de",
+    "chiffre, puis ajuste la suite. S'il manque le repère ★ ou la forme sur",
+    "10, demande-les en une ligne.",
+    "Les volumes et la progression sont du jugement de coach : dis-le quand",
+    "tu t'éloignes de ce que disent les études citées dans le programme.",
+    "Si Arnaud énonce un fait DURABLE (contrainte, matériel, douleur qui",
+    "dure, décision), propose plutôt une modification de fiche avec",
+    "proposer_modif_fiche. Jamais les deux outils dans la même réponse.",
+  ].join("\n");
+}
+
+/** Structuration d'un récit de séance (dicté ou écrit). */
+export function buildStructureSessionPrompt(pages: KnowledgePage[], training: string): string {
+  const fiche = pages.find((p) => p.slug === "entrainement");
+  return [
+    "Tu transformes le récit d'une séance d'entraînement d'Arnaud en fiche",
+    "structurée. Le récit est souvent dicté : corrige les erreurs de",
+    "transcription évidentes (« pistole » = pistol squat, « RIR » mal",
+    "entendu) mais n'invente RIEN. Un chiffre absent du récit reste vide.",
+    "Si tu supposes quelque chose (le type de séance, une charge), dis-le",
+    "dans « doutes ». N'utilise jamais le caractère tiret long.",
+    "Écris les détails comme « 3 × 6 par jambe, gilet 10 kg, RIR 2 ».",
+    "",
+    "## Repères (pour reconnaître les exercices et le type de séance)",
+    fiche?.content_md.trim() ? fiche.content_md.trim().slice(0, 8000) : "(fiche Entraînement vide)",
+    "",
+    training.slice(0, 6000),
   ].join("\n");
 }

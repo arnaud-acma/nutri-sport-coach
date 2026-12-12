@@ -149,3 +149,76 @@ Format : date, décision, raison, statut (active / remplacée par X).
     Paris. Région exacte de Supabase non relevée (Europe, déduit de la
     mesure). S'ajoutent : une seule vérification de connexion par requête,
     un écran de chargement instantané et un retour tactile. **Active.**
+
+## 2026-12-12 : V2.0, entraînement, calendrier mictionnel, dictée, connecteur Claude
+
+Demande d'Arnaud du 12/12 : retrouver dans l'appli le coaching sportif de
+la conversation « coach prépa ski », suivre les urines, mieux dicter, et
+relier l'appli à Claude. Remplace le point « pas de coaching sportif dans
+l'appli pour l'instant » de la feuille de route d'octobre.
+
+23. **Onglet Sport et coach sport.** Un fil de discussion séparé
+    (`coach_messages.thread = 'sport'`) : le coach sport lit les fiches,
+    le texte complet du programme actif, la semaine en cours et ses
+    consignes, le journal des 21 derniers jours, les pesées et l'énergie
+    des 7 derniers jours. Le fil nutrition (onglet Coach, fils des repas)
+    garde tout l'historique existant. *Raison : deux métiers, deux
+    contextes ; ne pas noyer le coach nutrition dans le programme.*
+    **Active.**
+
+24. **Journal des séances.** Type (J, P, M, H, C du programme, ou
+    activité libre), date, durée, forme avant et après sur 10, repère ★,
+    exercices (nom + détail libre : séries, charges, RIR), douleurs,
+    remarques, récit d'origine conservé. Le détail des exercices reste du
+    texte : pas de base d'exercices ni de calcul de tonnage. *Raison :
+    c'est ce qu'Arnaud donne au coach aujourd'hui ; structurer plus
+    finement serait de la saisie sans usage.* **Active.**
+
+25. **Calendrier mictionnel : heure, couleur, durée** (choix d'Arnaud,
+    sans volume ni boissons). Couleur sur l'échelle en 8 teintes
+    d'Armstrong et al., Int J Sport Nutr 1994;4(3):265-279 (PubMed
+    7987361), teintes affichées approximatives. Signalements hors échelle
+    (rouge ou rosée, marron foncé, trouble, très mousseuse). Durée par
+    chronomètre (démarrer au début, arrêter à la fin) ou à la main. Le
+    bilan affiche les mictions entre 0 h et 6 h (approximation de la nuit,
+    pas la définition médicale de la nycturie). Transmis au coach
+    nutrition (3 jours) et exportable. **Active.** (Modifie la décision
+    17 : « urines non suivies ».)
+
+26. **Programme importé, pas écrit dans le code.** Table
+    `training_plans` : texte complet (Markdown), semaines datées avec
+    consignes, séances clés attendues. Import par Réglages ; le dernier
+    importé devient actif. Septième fiche « Entraînement » (règles,
+    profil sportif, matériel, alertes). *Raison : décision 2, et un
+    programme change toutes les 6 à 8 semaines.* **Active.**
+
+27. **Le coach sport propose, Arnaud valide**, comme pour les fiches
+    (décision 10) : quand Arnaud raconte une séance faite, le coach
+    propose de l'enregistrer (carte « Accepter / Refuser »). Une seule
+    proposition par réponse. **Active.**
+
+28. **Dictée.** Bouton micro sur les notes de repas, la saisie de séance
+    et les fils du coach : reconnaissance vocale du navigateur, en
+    français, sans clé ni coût supplémentaire. Le texte s'ajoute au
+    champ, Arnaud le relit. Pour une séance, « Remplir les champs à
+    partir du récit » demande au coach de structurer le récit (rien
+    n'est enregistré avant relecture). Si le navigateur ne propose pas
+    la reconnaissance vocale, l'appli renvoie au micro du clavier
+    iPhone. *Prise en charge dans l'appli installée sur l'écran
+    d'accueil de l'iPhone : non vérifiée.* **Active.**
+
+29. **Connecteur Claude (serveur MCP).** `/api/mcp/<secret>` : lecture
+    (résumé récent, journée, programme, fiches) et écriture (séance,
+    pesée, miction, selles, repas décrit en texte et estimé par le coach
+    de l'appli). Protection : un secret d'au moins 32 caractères dans
+    l'adresse (`MCP_SECRET`) ; sans lui, le connecteur n'existe pas
+    (404). Pas d'OAuth : plus simple, mais l'adresse vaut mot de passe.
+    Transport HTTP simple (réponse JSON, sans flux), testé avec le client
+    officiel du SDK MCP ; pas encore testé depuis Claude lui-même.
+    *Raison : qu'une conversation Claude lise et alimente l'appli, sans
+    double saisie.* **Active.**
+
+30. **Navigation.** L'onglet Sport prend la place de l'onglet Fiches ;
+    les fiches s'ouvrent depuis Réglages. *Raison : six onglets au plus
+    sur un écran d'iPhone ; les fiches se consultent rarement.*
+    Réversible. **Active.**
