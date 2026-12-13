@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import ImportKnowledge from "./ImportKnowledge";
 import { cleanEnv } from "@/lib/env";
@@ -21,17 +22,17 @@ export default async function Reglages() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-xl font-bold">Réglages</h1>
+      <h1 className="text-2xl">Réglages</h1>
 
       <Link
         href="/connaissance"
-        className="rounded-xl border border-border bg-card p-4 text-sm flex items-center justify-between"
+        className="surface p-4 text-sm flex items-center justify-between"
       >
         <span>
-          <span className="font-semibold">📚 Fiches de connaissance</span>
+          <span className="font-semibold">Fiches de connaissance</span>
           <span className="block text-xs text-muted">Profil, objectifs, santé, cuisine, entraînement…</span>
         </span>
-        <span aria-hidden>→</span>
+        <ChevronRight size={18} aria-hidden className="text-muted" />
       </Link>
 
       <TargetsForm
@@ -41,7 +42,7 @@ export default async function Reglages() {
         isDefault={targets.length === 1 && targets[0] === DEFAULT_TARGET}
       />
 
-      <section className="rounded-xl border border-border bg-card p-4 text-sm flex flex-col gap-1">
+      <section className="surface p-4 text-sm flex flex-col gap-1">
         <h2 className="font-semibold">Coach LLM</h2>
         <p>
           Fournisseur actif : <strong>{effective}</strong>
@@ -63,7 +64,7 @@ export default async function Reglages() {
         </p>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-4 text-sm flex flex-col gap-2">
+      <section className="surface p-4 text-sm flex flex-col gap-2">
         <h2 className="font-semibold">Exporter mes données</h2>
         <p className="text-xs text-muted">
           Tout ce que l&apos;appli sait : fiches (avec historique), repas,
@@ -73,7 +74,7 @@ export default async function Reglages() {
         <div className="flex gap-2">
           <a
             href="/api/export?format=markdown"
-            className="flex-1 rounded-lg bg-accent text-white text-center py-2.5 font-semibold"
+            className="flex-1 rounded-lg bg-accent text-on-accent text-center py-2.5 font-semibold"
           >
             Export Markdown
           </a>
@@ -90,7 +91,7 @@ export default async function Reglages() {
 
       <ClaudeConnector />
 
-      <section className="rounded-xl border border-border bg-card p-4 text-sm flex flex-col gap-2">
+      <section className="surface p-4 text-sm flex flex-col gap-2">
         <h2 className="font-semibold">Compte</h2>
         <p className="text-muted">{user.email}</p>
         <form action="/api/deconnexion" method="post">

@@ -105,9 +105,10 @@ code V2 écrit dans des colonnes et tables que la migration crée).
 
 1. **Migration.** Supabase > SQL Editor > New query : colle TOUT le
    contenu de `supabase/migrations/0005_v2_sport_urines.sql` > Run.
-   Attendu : "Success. No rows returned". Uniquement des ajouts,
-   relançable sans erreur, et sans effet sur la version en ligne (V1.3) :
-   tu peux la lancer avant de fusionner.
+   Attendu : "Success. No rows returned". Puis, de la même façon,
+   `supabase/migrations/0006_journal_du_jour.sql` (V2.1). Uniquement des
+   ajouts, relançables sans erreur, et sans effet sur la version en ligne
+   (V1.3) : tu peux les lancer avant de fusionner.
 2. **Mise en ligne.** Sur GitHub, ouvre la branche `v2` > Compare & pull
    request > Create pull request > Merge. Vercel déploie `main`
    automatiquement. Retour arrière : bouton « Revert » de la pull

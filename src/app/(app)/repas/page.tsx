@@ -47,10 +47,10 @@ export default async function Repas() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Repas</h1>
+        <h1 className="text-2xl">Repas</h1>
         <Link
           href="/repas/nouveau"
-          className="rounded-lg bg-accent text-white px-4 py-2 text-sm font-semibold"
+          className="rounded-lg bg-accent text-on-accent px-4 py-2 text-sm font-semibold"
         >
           + Nouveau
         </Link>
@@ -72,7 +72,7 @@ export default async function Repas() {
                 href={`/repas/${m.id}`}
                 className="mt-1 self-start text-sm font-semibold text-accent underline"
               >
-                💬 {n ? `Discussion (${n} message${n > 1 ? "s" : ""})` : "Répondre au coach"}
+                {n ? `Discussion (${n} message${n > 1 ? "s" : ""})` : "Répondre au coach"}
               </Link>
             }
           />

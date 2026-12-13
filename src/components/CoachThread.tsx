@@ -153,7 +153,7 @@ export default function CoachThread({
         m.role === "user" ? (
           <div
             key={m.id}
-            className="self-end max-w-[85%] rounded-2xl rounded-br-sm bg-accent text-white px-4 py-2 text-sm whitespace-pre-wrap"
+            className="self-end max-w-[85%] rounded-2xl rounded-br-sm bg-accent text-on-accent px-4 py-2 text-sm whitespace-pre-wrap"
           >
             {m.content_md}
           </div>
@@ -202,7 +202,7 @@ export default function CoachThread({
         <button
           type="submit"
           disabled={sending || !text.trim()}
-          className="rounded-lg bg-accent text-white py-3 font-semibold disabled:opacity-60"
+          className="rounded-lg bg-accent text-on-accent py-3 font-semibold disabled:opacity-60"
         >
           {sending ? "Envoi…" : "Envoyer"}
         </button>
@@ -234,7 +234,7 @@ function DecideButtons({
       <button
         disabled={busy}
         onClick={click("accepter")}
-        className="flex-1 rounded-lg bg-accent text-white py-2 font-semibold disabled:opacity-60"
+        className="flex-1 rounded-lg bg-accent text-on-accent py-2 font-semibold disabled:opacity-60"
       >
         Accepter
       </button>
@@ -269,7 +269,7 @@ function SeanceCard({
   });
   return (
     <div className="rounded-xl border border-accent bg-accent-soft p-3 flex flex-col gap-2">
-      <p className="font-semibold">🏋️ Enregistrer cette séance au journal ?</p>
+      <p className="font-semibold">Enregistrer cette séance au journal ?</p>
       {p.raison && <p className="text-muted">{p.raison}</p>}
       <p>
         <span className="font-semibold">{kindLabel(f.kind)}</span>
@@ -311,7 +311,7 @@ function ProposalCard({
   return (
     <div className="rounded-xl border border-accent bg-accent-soft p-3 flex flex-col gap-2">
       <p className="font-semibold">
-        📝 Proposition pour la fiche « {FICHES[p.slug] ?? p.slug} »
+        Proposition pour la fiche « {FICHES[p.slug] ?? p.slug} »
       </p>
       {p.raison && <p className="text-muted">{p.raison}</p>}
       {p.ancien_texte.trim() ? (

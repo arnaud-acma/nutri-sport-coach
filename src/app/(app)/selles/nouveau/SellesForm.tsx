@@ -45,7 +45,7 @@ export default function SellesForm({ initialTime }: { initialTime: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">Selles</h1>
+      <h1 className="text-2xl">Selles</h1>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-semibold mb-1">Type (échelle de Bristol)</legend>
@@ -55,7 +55,7 @@ export default function SellesForm({ initialTime }: { initialTime: string }) {
             type="button"
             onClick={() => setBristol(b.n)}
             className={`rounded-lg border px-4 py-2.5 text-left text-sm flex gap-3 ${
-              bristol === b.n ? "bg-accent text-white border-accent" : "border-border bg-card"
+              bristol === b.n ? "bg-accent text-on-accent border-accent" : "border-border bg-card"
             }`}
           >
             <span className="font-semibold tabular-nums">{b.n}</span>
@@ -77,7 +77,7 @@ export default function SellesForm({ initialTime }: { initialTime: string }) {
               type="button"
               onClick={() => setFlottent(o.v)}
               className={`rounded-lg border py-2 text-sm ${
-                flottent === o.v ? "bg-accent text-white border-accent" : "border-border bg-card"
+                flottent === o.v ? "bg-accent text-on-accent border-accent" : "border-border bg-card"
               }`}
             >
               {o.l}
@@ -106,7 +106,7 @@ export default function SellesForm({ initialTime }: { initialTime: string }) {
       <button
         type="submit"
         disabled={busy || !bristol}
-        className="rounded-lg bg-accent text-white py-3 font-semibold disabled:opacity-60"
+        className="rounded-lg bg-accent text-on-accent py-3 font-semibold disabled:opacity-60"
       >
         {busy ? "Enregistrement…" : "Enregistrer"}
       </button>

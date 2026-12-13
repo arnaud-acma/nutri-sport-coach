@@ -155,3 +155,16 @@ Non vérifié :
 - `npm audit` signale des vulnérabilités modérées dans Next.js 16.4.2
   (npm audit : versions 16.0.0 à 16.4.4 concernées) : montée de version non
   faite, à décider.
+
+## V2.1 (13 décembre 2026) : journal du jour, retouche graphique
+
+Décisions 31 et 32. Migration `0006_journal_du_jour.sql` (après 0005).
+- Accueil : carte « Journal du jour » (traitement pris ou non, stress pro
+  sur 10).
+- Retouche graphique : polices, palette, cartes, icônes, contraste en mode
+  sombre.
+
+Vérifié : build, lint, tests (`test-sport.mts` : 11), migration sur
+PostgreSQL 16 local, rendu à 390 px clair et sombre, polices chargées
+(vérifié dans le navigateur), détecteur Impeccable sans alerte.
+Non vérifié : rendu sur iPhone réel.

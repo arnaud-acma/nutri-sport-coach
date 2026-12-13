@@ -34,7 +34,7 @@ export default function MealCard({
   return (
     <article
       id={meal.id}
-      className="rounded-xl border border-border bg-card overflow-hidden"
+      className="surface overflow-hidden"
     >
       {photoUrl && (
         // eslint-disable-next-line @next/next/no-img-element

@@ -11,7 +11,7 @@ export default async function ClaudeConnector() {
   const proto = h.get("x-forwarded-proto") ?? "https";
   const url = ok ? `${proto}://${host}/api/mcp/${secret}` : "";
   return (
-    <section className="rounded-xl border border-border bg-card p-4 text-sm flex flex-col gap-2">
+    <section className="surface p-4 text-sm flex flex-col gap-2">
       <h2 className="font-semibold">Connecteur Claude</h2>
       {ok ? (
         <>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CATEGORIES, dayKey, frDayLabel, isCollation, macroTargets, shiftDay } from "@/lib/journee";
 import { aVerifier, parseFeedback, rangeLabel, type DayData } from "@/lib/journee-db";
 import DeleteEntryButton from "@/components/DeleteEntryButton";
+import DailyLogCard from "@/components/DailyLogCard";
 import { kindLabel } from "@/lib/sport";
 import { URINE_COLORS, urineLine, urineStats } from "@/lib/urines";
 
@@ -96,7 +97,7 @@ export default function DayView({ day }: { day: DayData }) {
           ←
         </Link>
         <div className="text-center">
-          <h1 className="text-lg font-bold first-letter:uppercase">
+          <h1 className="text-xl first-letter:uppercase">
             {isToday ? "Aujourd'hui" : frDayLabel(day.key)}
           </h1>
           {isToday && <p className="text-xs text-muted">{frDayLabel(day.key)}</p>}
@@ -110,7 +111,7 @@ export default function DayView({ day }: { day: DayData }) {
         )}
       </header>
 
-      <section className="rounded-xl border border-border bg-card p-4 flex flex-col gap-4">
+      <section className="surface p-4 flex flex-col gap-4">
         <div className="flex items-center gap-4">
           <ScoreRing score={s.score} />
           <div className="flex flex-col gap-1 text-xs text-muted">
@@ -217,7 +218,7 @@ export default function DayView({ day }: { day: DayData }) {
         <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/repas/nouveau?creneau=repas${q}`}
-            className="rounded-xl bg-accent text-white text-center py-3 text-sm font-semibold"
+            className="rounded-xl bg-accent text-on-accent text-center py-3 text-sm font-semibold"
           >
             + Repas
           </Link>
@@ -299,6 +300,8 @@ export default function DayView({ day }: { day: DayData }) {
           </div>
         ))}
       </section>
+
+      <DailyLogCard day={day.key} initial={day.dailyLog} defaultMedication={day.defaultMedication} />
 
       <section className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">

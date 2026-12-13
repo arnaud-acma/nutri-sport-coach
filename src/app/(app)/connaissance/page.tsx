@@ -15,7 +15,7 @@ export default async function Connaissance() {
   return (
     <div className="flex flex-col gap-4">
       <Link href="/reglages" className="text-sm text-accent">← Réglages</Link>
-      <h1 className="text-xl font-bold">Fiches de connaissance</h1>
+      <h1 className="text-2xl">Fiches de connaissance</h1>
       <p className="text-sm text-muted">
         Ces fiches sont la seule source du coach sur toi. Tu peux tout
         modifier : chaque changement est daté et conservé dans
@@ -26,7 +26,7 @@ export default async function Connaissance() {
           <Link
             key={p.slug}
             href={`/connaissance/${p.slug}`}
-            className="rounded-xl border border-border bg-card p-4"
+            className="surface p-4"
           >
             <p className="font-semibold">{p.title}</p>
             <p className="text-xs text-muted">

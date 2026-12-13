@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { dayBounds, dayKey, frDayLabel, shiftDay } from "@/lib/journee";
@@ -30,9 +31,9 @@ export default async function Sport() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-xl font-bold">Sport</h1>
+      <h1 className="text-2xl">Sport</h1>
 
-      <section className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
+      <section className="surface p-4 flex flex-col gap-3">
         {plan ? (
           <>
             <div className="flex items-baseline justify-between gap-2">
@@ -88,11 +89,12 @@ export default async function Sport() {
       </section>
 
       <section className="grid grid-cols-2 gap-2">
-        <Link href="/sport/nouvelle" className="rounded-xl bg-accent text-white text-center py-3 text-sm font-semibold">
+        <Link href="/sport/nouvelle" className="rounded-xl bg-accent text-on-accent text-center py-3 text-sm font-semibold">
           + Séance
         </Link>
-        <Link href="/sport/coach" className="rounded-xl border border-accent text-accent text-center py-3 text-sm font-semibold">
-          💬 Coach sport
+        <Link href="/sport/coach" className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent text-accent py-3 text-sm font-semibold">
+          <MessageCircle size={16} aria-hidden />
+          Coach sport
         </Link>
       </section>
 

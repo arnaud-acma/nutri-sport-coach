@@ -78,7 +78,7 @@ export default function TargetsForm({
 
   const input = "rounded-lg border border-border bg-background px-3 py-2 text-base w-full";
   return (
-    <section className="rounded-xl border border-border bg-card p-4 text-sm flex flex-col gap-3">
+    <section className="surface p-4 text-sm flex flex-col gap-3">
       <h2 className="font-semibold">Cibles du jour</h2>
       <p className="text-xs text-muted">
         En vigueur : {current.kcal} kcal, {current.proteines_g} g de protéines,{" "}
@@ -130,7 +130,7 @@ export default function TargetsForm({
         />
         <button
           disabled={busy}
-          className="col-span-3 rounded-lg bg-accent text-white py-2.5 font-semibold disabled:opacity-60"
+          className="col-span-3 rounded-lg bg-accent text-on-accent py-2.5 font-semibold disabled:opacity-60"
         >
           {busy ? "Enregistrement…" : "Enregistrer une nouvelle cible"}
         </button>

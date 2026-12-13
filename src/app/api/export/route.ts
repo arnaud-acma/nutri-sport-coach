@@ -3,6 +3,7 @@ import { getApiUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { sessionLine, cleanExercises, type TrainingSession } from "@/lib/sport";
 import { urineLine } from "@/lib/urines";
+import { dailyLine } from "@/lib/journal";
 
 /** Export complet : fiches + historique + repas + pesées.
  *  ?format=json (machine) ou ?format=markdown (humain).
@@ -27,6 +28,7 @@ export async function GET(request: Request) {
     { data: sessions },
     { data: urines },
     { data: messages },
+    { data: dailyLogs },
   ] = await Promise.all([
       supabase.from("knowledge_pages").select("*").order("sort_order"),
       supabase
@@ -43,6 +45,7 @@ export async function GET(request: Request) {
       supabase.from("training_sessions").select("*").order("performed_at"),
       supabase.from("urinations").select("*").order("occurred_at"),
       supabase.from("coach_messages").select("*").order("created_at"),
+      supabase.from("daily_logs").select("*").order("day"),
     ]);
 
   const exportedAt = new Date().toISOString();
@@ -70,6 +73,8 @@ export async function GET(request: Request) {
     for (const st of stools ?? []) {
       md.push(`- ${st.occurred_at} : Bristol ${st.bristol}${st.flottent === true ? ", flottent" : st.flottent === false ? ", coulent" : ""}${st.note ? ` (${st.note})` : ""}`);
     }
+    md.push(`\n## Journal du jour (${dailyLogs?.length ?? 0})`);
+    for (const l of dailyLogs ?? []) md.push(`- ${l.day} : ${dailyLine(l)}`);
     md.push(`\n## Mictions (${urines?.length ?? 0})`);
     for (const u of urines ?? []) md.push(`- ${u.occurred_at} : ${urineLine(u)}`);
     md.push(`\n## Séances d'entraînement (${sessions?.length ?? 0})`);
@@ -119,6 +124,7 @@ export async function GET(request: Request) {
         training_sessions: sessions ?? [],
         urinations: urines ?? [],
         coach_messages: messages ?? [],
+        daily_logs: dailyLogs ?? [],
       },
       null,
       2

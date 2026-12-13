@@ -12,7 +12,8 @@ import {
   type DaySummary,
   type Target,
 } from "@/lib/journee";
-import { loadSessionsBetween, loadUrinesBetween } from "@/lib/sport-db";
+import { lastMedication, loadDailyLogs, loadSessionsBetween, loadUrinesBetween } from "@/lib/sport-db";
+import { dailyLine, type DailyLog } from "@/lib/journal";
 import type { TrainingSession } from "@/lib/sport";
 import type { Urination } from "@/lib/urines";
 
@@ -101,20 +102,34 @@ export interface DayData {
   stools: Stool[];
   urines: Urination[];
   sessions: TrainingSession[];
+  dailyLog: DailyLog | null;
+  defaultMedication: string | null;
   summary: DaySummary;
 }
 
 export async function loadDay(supabase: SupabaseClient, key: string): Promise<DayData> {
   const { start, end } = dayBounds(key);
-  const [targets, meals, stools, urines, sessions] = await Promise.all([
+  const [targets, meals, stools, urines, sessions, logs, defaultMedication] = await Promise.all([
     loadTargets(supabase),
     loadMealsBetween(supabase, start, end),
     loadStoolsBetween(supabase, start, end),
     loadUrinesBetween(supabase, start, end),
     loadSessionsBetween(supabase, start, end),
+    loadDailyLogs(supabase, key, key),
+    lastMedication(supabase),
   ]);
   const target = targetFor(key, targets);
-  return { key, target, meals, stools, urines, sessions, summary: summarizeDay(meals, target) };
+  return {
+    key,
+    target,
+    meals,
+    stools,
+    urines,
+    sessions,
+    dailyLog: logs[0] ?? null,
+    defaultMedication,
+    summary: summarizeDay(meals, target),
+  };
 }
 
 export function parseFeedback(raw: string | null): {
@@ -191,6 +206,7 @@ export function describeDay(day: DayData, excludeMealId?: string): string {
       `Reste environ ${Math.max(0, t.kcal - summary.kcal.mid)} kcal et ${Math.max(0, t.proteines_g - summary.prot.mid)} g de protéines pour atteindre les cibles.`
     );
   }
+  if (day.dailyLog) lines.push(`Journal du jour : ${dailyLine(day.dailyLog)}.`);
   if (day.sessions.length) {
     lines.push(
       `Séances d'entraînement de la journée : ${day.sessions

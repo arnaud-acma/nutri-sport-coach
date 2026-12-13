@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Mic, Square } from "lucide-react";
 
 export { appendDictation } from "./dictation.ts";
 
@@ -113,7 +114,7 @@ export default function MicButton({
   if (!supported) {
     return (
       <p className={`text-xs text-muted ${className}`}>
-        🎙️ Pour dicter : touche le micro du clavier iPhone dans le champ.
+        Pour dicter : touche le micro du clavier iPhone dans le champ.
       </p>
     );
   }
@@ -123,12 +124,13 @@ export default function MicButton({
       <button
         type="button"
         onClick={listening ? stop : start}
-        className={`self-start rounded-full px-4 py-2 text-sm font-semibold border ${
-          listening ? "bg-danger text-white border-danger" : "border-accent text-accent bg-card"
+        className={`self-start inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold border ${
+          listening ? "bg-danger text-on-danger border-danger" : "border-accent text-accent bg-card"
         }`}
         aria-pressed={listening}
       >
-        {listening ? "⏹ Arrêter la dictée" : "🎙️ Dicter"}
+        {listening ? <Square size={14} aria-hidden fill="currentColor" /> : <Mic size={16} aria-hidden />}
+        {listening ? "Arrêter la dictée" : "Dicter"}
       </button>
       {listening && (
         <p className="text-xs text-muted">

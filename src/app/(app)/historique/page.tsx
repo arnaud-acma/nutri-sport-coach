@@ -53,9 +53,9 @@ export default async function Historique() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">Historique</h1>
+      <h1 className="text-2xl">Historique</h1>
 
-      <section className="rounded-xl border border-border bg-card p-4 grid grid-cols-3 gap-2 text-center">
+      <section className="surface p-4 grid grid-cols-3 gap-2 text-center">
         <div>
           <p className="text-xs text-muted">Score moyen</p>
           <p className="text-2xl font-semibold tabular-nums">{avgScore ?? "–"}</p>

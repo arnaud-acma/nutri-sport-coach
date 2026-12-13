@@ -169,7 +169,7 @@ export default function NouveauRepasForm({
     const silent = feedback.verdict === "note";
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-xl font-bold">
+        <h1 className="text-2xl">
           {silent
             ? "Collation enregistrée"
             : feedback.verdict === "valide"
@@ -179,7 +179,7 @@ export default function NouveauRepasForm({
                 : "➕ À compléter"}
         </h1>
         <p className="text-sm">{feedback.resume}</p>
-        <div className="rounded-xl border border-border bg-card p-4 text-sm flex flex-col gap-1">
+        <div className="surface p-4 text-sm flex flex-col gap-1">
           <p>
             <span className="font-semibold">Estimation :</span>{" "}
             {range(feedback.kcal_min, feedback.kcal_max, "kcal")} · protéines{" "}
@@ -193,7 +193,7 @@ export default function NouveauRepasForm({
           {feedback.hypotheses && <p className="text-xs text-muted">{feedback.hypotheses}</p>}
         </div>
         {!silent && feedback.ajouts.length > 0 && (
-          <div className="rounded-xl border border-border bg-card p-4">
+          <div className="surface p-4">
             <p className="font-semibold text-sm mb-1">Le coach te demande d&apos;ajouter :</p>
             <ul className="list-disc pl-5 text-sm">
               {feedback.ajouts.map((a, i) => (
@@ -203,12 +203,12 @@ export default function NouveauRepasForm({
           </div>
         )}
         {!silent && feedback.commentaire && (
-          <div className="rounded-xl border border-border bg-card p-4">
+          <div className="surface p-4">
             <Markdown md={feedback.commentaire} />
             <p className="text-xs text-muted mt-2">Modèle : {feedback.model}</p>
           </div>
         )}
-        <button onClick={backToDay} className="rounded-lg bg-accent text-white py-3 font-semibold">
+        <button onClick={backToDay} className="rounded-lg bg-accent text-on-accent py-3 font-semibold">
           Voir la journée
         </button>
         {mealId && (
@@ -216,7 +216,7 @@ export default function NouveauRepasForm({
             onClick={() => router.push(`/repas/${mealId}`)}
             className="rounded-lg border border-border py-3"
           >
-            {silent ? "Corriger ou préciser" : "💬 Répondre au coach"}
+            {silent ? "Corriger ou préciser" : "Répondre au coach"}
           </button>
         )}
       </div>
@@ -225,7 +225,7 @@ export default function NouveauRepasForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">
+      <h1 className="text-2xl">
         {isCollation(mealType) ? "Nouvelle collation" : "Nouveau repas"}
       </h1>
 
@@ -239,7 +239,7 @@ export default function NouveauRepasForm({
               setSlotTouched(true);
             }}
             className={`rounded-full px-3 py-1.5 text-sm border ${
-              mealType === t ? "bg-accent text-white border-accent" : "border-border bg-card"
+              mealType === t ? "bg-accent text-on-accent border-accent" : "border-border bg-card"
             }`}
           >
             {t}
@@ -294,7 +294,7 @@ export default function NouveauRepasForm({
       <button
         type="submit"
         disabled={state === "envoi" || (!file && !note.trim())}
-        className="rounded-lg bg-accent text-white py-3 font-semibold disabled:opacity-60"
+        className="rounded-lg bg-accent text-on-accent py-3 font-semibold disabled:opacity-60"
       >
         {state === "envoi" ? "Analyse en cours…" : "Enregistrer"}
       </button>

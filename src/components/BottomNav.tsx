@@ -1,23 +1,27 @@
 "use client";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import { CalendarDays, Dumbbell, House, MessageCircle, Scale, Settings, type LucideIcon } from "lucide-react";
 
-const TABS = [
-  { href: "/", label: "Accueil", icon: "🏠" },
-  { href: "/historique", label: "Historique", icon: "📅" },
-  { href: "/sport", label: "Sport", icon: "🏋️" },
-  { href: "/coach", label: "Coach", icon: "💬" },
-  { href: "/poids", label: "Poids", icon: "⚖️" },
-  { href: "/reglages", label: "Réglages", icon: "⚙️" },
-] as const;
+const TABS: readonly { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/", label: "Accueil", icon: House },
+  { href: "/historique", label: "Historique", icon: CalendarDays },
+  { href: "/sport", label: "Sport", icon: Dumbbell },
+  { href: "/coach", label: "Coach", icon: MessageCircle },
+  { href: "/poids", label: "Poids", icon: Scale },
+  { href: "/reglages", label: "Réglages", icon: Settings },
+];
 
 /** Icône qui pulse tant que l'onglet touché n'est pas affiché. */
-function TabIcon({ icon }: { icon: string }) {
+function TabIcon({ icon: Icon, active }: { icon: LucideIcon; active: boolean }) {
   const { pending } = useLinkStatus();
   return (
-    <span aria-hidden className={`text-lg leading-none ${pending ? "nav-pending" : ""}`}>
-      {icon}
-    </span>
+    <Icon
+      aria-hidden
+      size={22}
+      strokeWidth={active ? 2.2 : 1.7}
+      className={pending ? "nav-pending" : ""}
+    />
   );
 }
 
@@ -53,11 +57,12 @@ export default function BottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[10px] ${
+              aria-current={active ? "page" : undefined}
+              className={`flex flex-col items-center gap-1 pt-2.5 pb-1.5 text-[10.5px] tracking-tight transition-colors ${
                 active ? "text-accent font-semibold" : "text-muted"
               }`}
             >
-              <TabIcon icon={tab.icon} />
+              <TabIcon icon={tab.icon} active={active} />
               {tab.label}
             </Link>
           );

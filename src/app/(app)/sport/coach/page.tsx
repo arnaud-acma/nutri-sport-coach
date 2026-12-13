@@ -7,7 +7,7 @@ export default async function CoachSport() {
   await requireUser();
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">Coach sport</h1>
+      <h1 className="text-2xl">Coach sport</h1>
       <p className="text-sm text-muted">
         Le coach lit tes fiches (dont Entraînement), le programme complet, ton journal des 21
         derniers jours, tes pesées et ton énergie de la semaine. Raconte une séance faite : il te

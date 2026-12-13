@@ -66,7 +66,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={state === "envoi"}
-            className="rounded-lg bg-accent text-white py-3 font-semibold disabled:opacity-60"
+            className="rounded-lg bg-accent text-on-accent py-3 font-semibold disabled:opacity-60"
           >
             {state === "envoi" ? "Envoi…" : "Recevoir le lien de connexion"}
           </button>

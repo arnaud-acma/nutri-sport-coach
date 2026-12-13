@@ -222,3 +222,24 @@ l'appli pour l'instant » de la feuille de route d'octobre.
     les fiches s'ouvrent depuis Réglages. *Raison : six onglets au plus
     sur un écran d'iPhone ; les fiches se consultent rarement.*
     Réversible. **Active.**
+
+## 2026-12-13 : V2.1, journal du jour et retouche graphique
+
+31. **Journal du jour.** Une ligne par journée (`daily_logs`) : traitement
+    (menu : Medikinet, Ritaline, Ritaline LP, Concerta LP, Quasym LP,
+    Autre ; spécialités de méthylphénidate listées par l'ANSM, 2026),
+    pris ou non, et stress professionnel ressenti de 0 à 10, noté le
+    soir. Le menu reprend le dernier traitement choisi. Enregistrement à
+    chaque changement. Transmis aux deux coachs (7 jours), au connecteur
+    Claude (outil enregistrer_journal_du_jour) et à l'export. *Raison : le
+    traitement coupe l'appétit et le stress pèse sur l'énergie : sans
+    ces deux données, le coach lit mal une journée.* **Active.**
+
+32. **Retouche graphique (skill Impeccable, mode « polish »).** Pas de
+    refonte : mêmes écrans, mêmes textes. Polices auto-hébergées
+    (Newsreader pour les titres, Manrope pour le texte, licence SIL OFL),
+    palette plus chaude, cartes à ombre douce (classe `surface`),
+    icônes de navigation dessinées (lucide-react) au lieu des emoji,
+    jetons `on-accent` et `on-danger` qui corrigent le contraste du texte
+    sur les boutons en mode sombre (problème connu depuis la V1.2).
+    **Active.**

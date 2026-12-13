@@ -153,3 +153,32 @@ export function urinesShort(list: Urination[]): string {
   if (!list.length) return "(rien de noté)";
   return list.map((u) => `- ${fmtParis(u.occurred_at)} : ${urineLine(u)}`).join("\n");
 }
+
+/** Journal du jour (décision 31) : une journée, ou null. [] si la table
+ *  n'existe pas encore (migration 0006 non exécutée). */
+export async function loadDailyLogs(
+  supabase: SupabaseClient,
+  from: string,
+  to: string
+): Promise<import("@/lib/journal").DailyLog[]> {
+  const { data, error } = await supabase
+    .from("daily_logs")
+    .select("day,medication,medication_taken,stress,note")
+    .gte("day", from)
+    .lte("day", to)
+    .order("day");
+  if (error) return [];
+  return data ?? [];
+}
+
+/** Dernier traitement renseigné : présélection du menu. */
+export async function lastMedication(supabase: SupabaseClient): Promise<string | null> {
+  const { data } = await supabase
+    .from("daily_logs")
+    .select("medication")
+    .not("medication", "is", null)
+    .order("day", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data?.medication ?? null;
+}

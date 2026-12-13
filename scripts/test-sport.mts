@@ -13,6 +13,7 @@ import {
 import { dureeLabel, normalizeUrine, urineLine, urineStats } from "../src/lib/urines.ts";
 import { parseEatenAt } from "../src/lib/journee.ts";
 import { appendDictation } from "../src/components/dictation.ts";
+import { dailyLine, normalizeDailyPatch } from "../src/lib/journal.ts";
 
 let n = 0;
 const test = (name: string, fn: () => void) => {
@@ -160,6 +161,21 @@ test("dictée : ajout au texte", () => {
   assert.equal(appendDictation("pistol", "3 séries"), "pistol 3 séries");
   assert.equal(appendDictation("ligne\n", "suite"), "ligne\nsuite");
   assert.equal(appendDictation("x", ""), "x");
+});
+
+test("journal du jour", () => {
+  assert.deepEqual(normalizeDailyPatch({ medication: "Medikinet", medication_taken: true }), {
+    ok: true,
+    value: { medication: "Medikinet", medication_taken: true },
+  });
+  assert.deepEqual(normalizeDailyPatch({ stress: 7 }), { ok: true, value: { stress: 7 } });
+  assert.equal(normalizeDailyPatch({ stress: 11 }).ok, false);
+  assert.equal(normalizeDailyPatch({ stress: 2.5 }).ok, false);
+  assert.equal(normalizeDailyPatch({ medication: "Doliprane" }).ok, false);
+  assert.equal(normalizeDailyPatch({ medication_taken: "oui" }).ok, false);
+  assert.equal(normalizeDailyPatch({}).ok, false);
+  assert.equal(dailyLine({ medication: "Medikinet", medication_taken: false, stress: 8, note: null }), "Medikinet NON pris, stress pro 8/10");
+  assert.equal(dailyLine({ medication: null, medication_taken: null, stress: null, note: null }), "traitement non renseigné, stress pro non renseigné");
 });
 
 console.log(`${n} tests passent.`);

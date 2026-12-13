@@ -74,7 +74,7 @@ export default function MealEditor({
   }
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
+    <section className="surface p-4 flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
         {SLOTS.map((s) => (
           <button
@@ -82,7 +82,7 @@ export default function MealEditor({
             type="button"
             onClick={() => setSlot(s)}
             className={`rounded-full px-3 py-1.5 text-sm border ${
-              slot === s ? "bg-accent text-white border-accent" : "border-border"
+              slot === s ? "bg-accent text-on-accent border-accent" : "border-border"
             }`}
           >
             {s}
@@ -113,7 +113,7 @@ export default function MealEditor({
         <button
           onClick={() => save(true)}
           disabled={Boolean(busy)}
-          className="rounded-lg bg-accent text-white py-2.5 font-semibold disabled:opacity-60"
+          className="rounded-lg bg-accent text-on-accent py-2.5 font-semibold disabled:opacity-60"
         >
           {busy === "reanalyze" ? "Réanalyse en cours…" : "Enregistrer et réanalyser"}
         </button>

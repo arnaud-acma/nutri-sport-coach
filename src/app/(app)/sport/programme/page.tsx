@@ -18,7 +18,7 @@ export default async function Programme() {
         <p className="text-sm text-muted">Aucun programme importé.</p>
       ) : (
         <>
-          <h1 className="text-xl font-bold">{plan.title}</h1>
+          <h1 className="text-2xl">{plan.title}</h1>
           {plan.weeks.length > 0 && (
             <section className="flex flex-col gap-2">
               <h2 className="font-semibold">Semaines</h2>
@@ -50,7 +50,7 @@ export default async function Programme() {
             </section>
           )}
           {plan.content_md.trim() && (
-            <section className="rounded-xl border border-border bg-card p-4">
+            <section className="surface p-4">
               <Markdown md={plan.content_md} />
             </section>
           )}

@@ -8,6 +8,7 @@ import { describeTraining, fmtParis } from "@/lib/sport-db";
 import { SLOTS, dayKey, isDayKey, parseEatenAt } from "@/lib/journee";
 import { KIND_KEYS, kindLabel, normalizeSessionFields, sessionLine } from "@/lib/sport";
 import { ANOMALIES, normalizeUrine, urineLine, urineStats } from "@/lib/urines";
+import { MEDICATIONS, dailyLine, normalizeDailyPatch } from "@/lib/journal";
 
 /** Outils exposés à Claude par le connecteur (décision 29).
  *  `supabase` est le client service (pas de session de navigateur) : les
@@ -204,6 +205,43 @@ export function buildTools(supabase: SupabaseClient, userId: string): McpTool[] 
           .insert({ user_id: userId, occurred_at: at.toISOString(), ...v.value });
         if (error) throw new Error(error.message);
         return `Miction enregistrée : ${fmtParis(at.toISOString())}, ${urineLine(v.value)}.`;
+      },
+    },
+    {
+      name: "enregistrer_journal_du_jour",
+      title: "Journal du jour : traitement et stress",
+      description:
+        "Note pour une journée si Arnaud a pris son traitement (méthylphénidate) et son stress " +
+        "professionnel ressenti de 0 à 10. Seuls les champs donnés changent.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          date: { type: "string", description: "AAAA-MM-JJ ; absent = aujourd'hui." },
+          traitement: { type: "string", enum: [...MEDICATIONS] },
+          traitement_pris: { type: "boolean" },
+          stress: { type: "integer", minimum: 0, maximum: 10 },
+          note: { type: "string" },
+        },
+        additionalProperties: false,
+      },
+      annotations: WRITE,
+      async run(args) {
+        const day = typeof args.date === "string" && args.date ? args.date : dayKey(new Date());
+        if (!isDayKey(day) || day > dayKey(new Date())) throw new ToolInputError("date invalide.");
+        const patch: Record<string, unknown> = {};
+        if ("traitement" in args) patch.medication = args.traitement;
+        if ("traitement_pris" in args) patch.medication_taken = args.traitement_pris;
+        if ("stress" in args) patch.stress = args.stress;
+        if ("note" in args) patch.note = args.note;
+        const v = normalizeDailyPatch(patch);
+        if (!v.ok) throw new ToolInputError(v.error);
+        const { data, error } = await supabase
+          .from("daily_logs")
+          .upsert({ user_id: userId, day, ...v.value, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" })
+          .select("medication,medication_taken,stress,note")
+          .single();
+        if (error) throw new Error(error.message);
+        return `Journal du ${day} : ${dailyLine(data)}.`;
       },
     },
     {

@@ -39,7 +39,7 @@ export default function PageEditor({
 
   if (!editing) {
     return (
-      <div className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
+      <div className="surface p-4 flex flex-col gap-3">
         {content.trim() ? (
           <Markdown md={content} />
         ) : (
@@ -59,7 +59,7 @@ export default function PageEditor({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 flex flex-col gap-2">
+    <div className="surface p-4 flex flex-col gap-2">
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
@@ -77,7 +77,7 @@ export default function PageEditor({
         <button
           onClick={save}
           disabled={state === "envoi"}
-          className="flex-1 rounded-lg bg-accent text-white py-2.5 font-semibold disabled:opacity-60"
+          className="flex-1 rounded-lg bg-accent text-on-accent py-2.5 font-semibold disabled:opacity-60"
         >
           {state === "envoi" ? "Enregistrement…" : "Enregistrer"}
         </button>

@@ -35,7 +35,7 @@ export default function WeightForm() {
   return (
     <form
       onSubmit={submit}
-      className="rounded-xl border border-border bg-card p-4 flex flex-col gap-2"
+      className="surface p-4 flex flex-col gap-2"
     >
       <div className="flex gap-2">
         <input
@@ -69,7 +69,7 @@ export default function WeightForm() {
       <button
         type="submit"
         disabled={state === "envoi"}
-        className="rounded-lg bg-accent text-white py-2.5 font-semibold disabled:opacity-60"
+        className="rounded-lg bg-accent text-on-accent py-2.5 font-semibold disabled:opacity-60"
       >
         Enregistrer la pesée
       </button>

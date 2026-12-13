@@ -30,7 +30,7 @@ export default async function FichePage({
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">{page.title}</h1>
+      <h1 className="text-2xl">{page.title}</h1>
       <PageEditor slug={page.slug} initialContent={page.content_md} />
       <section>
         <h2 className="font-semibold text-sm mb-1">Historique</h2>

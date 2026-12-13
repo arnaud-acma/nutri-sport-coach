@@ -8,7 +8,8 @@ import {
   parseFeedback,
   rangeLabel,
 } from "@/lib/journee-db";
-import { loadSessionsBetween, loadUrinesBetween, sessionsShort, urinesShort } from "@/lib/sport-db";
+import { loadDailyLogs, loadSessionsBetween, loadUrinesBetween, sessionsShort, urinesShort } from "@/lib/sport-db";
+import { dailyLine } from "@/lib/journal";
 
 const fmt = (d: string) =>
   new Date(d).toLocaleString("fr-FR", {
@@ -93,10 +94,16 @@ export async function buildCoachContext(
     }
   }
 
-  const [sessions, urines] = await Promise.all([
+  const [sessions, urines, logs] = await Promise.all([
     loadSessionsBetween(supabase, dayBounds(first).start, dayBounds(today).end),
     loadUrinesBetween(supabase, dayBounds(shiftDay(today, -2)).start, dayBounds(today).end),
+    loadDailyLogs(supabase, first, today),
   ]);
+  parts.push(
+    "",
+    "### Journal du jour des 7 derniers jours (traitement méthylphénidate, qui coupe l'appétit ; stress pro sur 10)",
+    logs.length ? logs.map((l) => `- ${l.day} : ${dailyLine(l)}`).join("\n") : "(rien de noté)"
+  );
   parts.push("", "### Séances d'entraînement des 7 derniers jours (dépense)", sessionsShort(sessions));
   parts.push("", "### Calendrier mictionnel des 3 derniers jours (couleur sur l'échelle d'Armstrong 1 à 8)", urinesShort(urines));
 
@@ -118,7 +125,13 @@ export async function buildCoachContext(
     .select("measured_at,weight_kg,note")
     .order("measured_at", { ascending: false })
     .limit(8);
-  parts.push("", "### Dernières pesées");
+  parts.push(
+    "",
+    "### Journal du jour (traitement, stress pro sur 10)",
+    logs.length ? logs.map((l) => `- ${l.day} : ${dailyLine(l)}`).join("\n") : "(rien de noté)",
+    "",
+    "### Dernières pesées"
+  );
   if (weights?.length) {
     for (const w of [...weights].reverse()) {
       parts.push(`- ${w.measured_at} : ${Number(w.weight_kg).toFixed(1)} kg${w.note ? ` (${w.note})` : ""}`);
@@ -140,6 +153,7 @@ export async function buildSportSideContext(supabase: SupabaseClient): Promise<s
     loadMealsBetween(supabase, dayBounds(first).start, dayBounds(today).end),
     supabase.from("weights").select("measured_at,weight_kg,note").order("measured_at", { ascending: false }).limit(8),
   ]);
+  const logs = await loadDailyLogs(supabase, first, today);
   const parts = [
     `Date et heure actuelles (Paris) : ${fmt(new Date().toISOString())}.`,
     "",
@@ -156,7 +170,13 @@ export async function buildSportSideContext(supabase: SupabaseClient): Promise<s
         (list.length ? `${sum.kcal.mid} kcal sur ${t.kcal}, ${sum.prot.mid} g de protéines sur ${t.proteines_g}, ${sum.prises} prises` : "rien d'enregistré")
     );
   }
-  parts.push("", "### Dernières pesées");
+  parts.push(
+    "",
+    "### Journal du jour (traitement, stress pro sur 10)",
+    logs.length ? logs.map((l) => `- ${l.day} : ${dailyLine(l)}`).join("\n") : "(rien de noté)",
+    "",
+    "### Dernières pesées"
+  );
   const weights = weightsRes.data ?? [];
   if (weights.length) {
     for (const w of [...weights].reverse()) {

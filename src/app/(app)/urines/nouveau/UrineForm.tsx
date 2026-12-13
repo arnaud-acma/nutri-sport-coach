@@ -70,9 +70,9 @@ export default function UrineForm({ initialTime }: { initialTime: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">Miction</h1>
+      <h1 className="text-2xl">Miction</h1>
 
-      <section className="rounded-xl border border-border bg-card p-4 flex flex-col items-center gap-3">
+      <section className="surface p-4 flex flex-col items-center gap-3">
         <p className="text-4xl font-semibold tabular-nums">
           {running ? dureeLabel(elapsed) : duree ? dureeLabel(Number(duree)) : "0 s"}
         </p>
@@ -80,7 +80,7 @@ export default function UrineForm({ initialTime }: { initialTime: string }) {
           type="button"
           onClick={running ? stopTimer : startTimer}
           className={`w-full rounded-lg py-4 text-lg font-semibold ${
-            running ? "bg-danger text-white" : "bg-accent text-white"
+            running ? "bg-danger text-on-danger" : "bg-accent text-on-accent"
           }`}
         >
           {running ? "⏹ Arrêter" : duree ? "↺ Recommencer le chrono" : "▶ Démarrer le chrono"}
@@ -133,7 +133,7 @@ export default function UrineForm({ initialTime }: { initialTime: string }) {
                 setAnomalie(anomalie === a.key ? null : a.key);
               }}
               className={`rounded-full px-3 py-1.5 text-xs border ${
-                anomalie === a.key ? "bg-danger text-white border-danger" : "border-border bg-card"
+                anomalie === a.key ? "bg-danger text-on-danger border-danger" : "border-border bg-card"
               }`}
             >
               {a.label}
@@ -168,7 +168,7 @@ export default function UrineForm({ initialTime }: { initialTime: string }) {
         />
       </label>
 
-      <button type="submit" disabled={busy || running} className="rounded-lg bg-accent text-white py-3 font-semibold disabled:opacity-60">
+      <button type="submit" disabled={busy || running} className="rounded-lg bg-accent text-on-accent py-3 font-semibold disabled:opacity-60">
         {busy ? "Enregistrement…" : "Enregistrer"}
       </button>
       {error && <p className="text-sm text-danger">{error}</p>}

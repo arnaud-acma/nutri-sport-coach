@@ -45,7 +45,7 @@ export default function ImportKnowledge() {
   }
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4 text-sm flex flex-col gap-2">
+    <section className="surface p-4 text-sm flex flex-col gap-2">
       <h2 className="font-semibold">Importer des données</h2>
       <p className="text-xs text-muted">
         Charge un fichier JSON fourni par Claude (fiches, programme

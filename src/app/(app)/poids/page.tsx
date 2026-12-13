@@ -35,7 +35,7 @@ export default async function Poids() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">Poids</h1>
+      <h1 className="text-2xl">Poids</h1>
       <p className="text-xs text-muted">
         Référence : le matin, après les toilettes, avant de manger. Une fois
         par semaine suffit.
@@ -44,7 +44,7 @@ export default async function Poids() {
       <WeightForm />
 
       {last && (
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="surface p-4">
           <p className="text-2xl font-bold">
             {Number(last.weight_kg).toFixed(1)} kg
             {delta !== null && (

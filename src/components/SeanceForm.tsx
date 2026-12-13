@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import MicButton, { appendDictation } from "@/components/MicButton";
 import { SESSION_KINDS, type Exercise, type SessionKind } from "@/lib/sport";
@@ -132,7 +133,7 @@ export default function SeanceForm({ initial }: { initial: SeanceInitial }) {
 
   return (
     <form onSubmit={save} className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">{editing ? "Séance" : "Nouvelle séance"}</h1>
+      <h1 className="text-2xl">{editing ? "Séance" : "Nouvelle séance"}</h1>
 
       <section className="flex flex-col gap-2">
         <label className="text-sm font-semibold" htmlFor="recit">
@@ -151,9 +152,10 @@ export default function SeanceForm({ initial }: { initial: SeanceInitial }) {
           type="button"
           onClick={structure}
           disabled={!raw.trim() || busy !== ""}
-          className="rounded-lg border border-accent text-accent py-2.5 font-semibold disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-accent text-accent py-2.5 font-semibold disabled:opacity-50"
         >
-          {busy === "structure" ? "Le coach structure…" : "✨ Remplir les champs à partir du récit"}
+          <Sparkles size={16} aria-hidden />
+          {busy === "structure" ? "Le coach structure…" : "Remplir les champs à partir du récit"}
         </button>
         {doutes && <p className="text-xs rounded-lg bg-accent-soft px-3 py-2">À vérifier : {doutes}</p>}
       </section>
@@ -168,7 +170,7 @@ export default function SeanceForm({ initial }: { initial: SeanceInitial }) {
               onClick={() => setKind(k.key)}
               title={k.label}
               className={`rounded-full px-3 py-1.5 text-sm border ${
-                kind === k.key ? "bg-accent text-white border-accent" : "border-border bg-card"
+                kind === k.key ? "bg-accent text-on-accent border-accent" : "border-border bg-card"
               } ${k.plan ? "font-semibold" : ""}`}
             >
               {k.short}
@@ -255,7 +257,7 @@ export default function SeanceForm({ initial }: { initial: SeanceInitial }) {
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={input} />
       </label>
 
-      <button type="submit" disabled={busy !== ""} className="rounded-lg bg-accent text-white py-3 font-semibold disabled:opacity-60">
+      <button type="submit" disabled={busy !== ""} className="rounded-lg bg-accent text-on-accent py-3 font-semibold disabled:opacity-60">
         {busy === "save" ? "Enregistrement…" : editing ? "Enregistrer les modifications" : "Enregistrer la séance"}
       </button>
       {editing && (
